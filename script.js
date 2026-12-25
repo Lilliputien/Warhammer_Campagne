@@ -42,23 +42,47 @@ async function doLogin(){
 async function doLogout(){ if(sb) await sb.auth.signOut(); }
 
 let ME={role:null,factions:[],progress:{}}; let ALLPROG={}; let CUR=routeFromHash();
-async function loadMe(){
-  ME={role:null,factions:[],progress:{}}; ALLPROG={};
-  try{
-    const {data:{user}}=await sb.auth.getUser(); if(!user) return;
-    const {data:prof}=await sb.from('profiles').select('role,factions').eq('id',user.id).single();
-    if(prof){ ME.role=prof.role; ME.factions=prof.factions||[]; }
-    const {data:rows}=await sb.from('hero_progress').select('faction,data').eq('user_id',user.id);
-    (rows||[]).forEach(function(r){ ME.progress[r.faction]=r.data||{}; });
-    if(ME.role==='admin'){
-      const {data:all}=await sb.from('hero_progress').select('user_id,faction,data');
-      (all||[]).forEach(function(r){
-        if(r.user_id===user.id) return;                     // ignorer mes propres lignes (bac à sable)
-        if((ME.factions||[]).indexOf(r.faction)>=0) return; // pas mes factions
-        ALLPROG[r.faction]=r.data||{};
-      });
-    }
-  }catch(e){}
+/* Chargement de la progression : on lit tout dans des variables temporaires et on ne remplace ME
+   qu'après une lecture complète réussie. Une relecture (retour d'onglet) ne doit jamais vider les compteurs. */
+let LOAD_SEQ=0, LOAD_DONE=0;
+const EDITS={}, UNSAVED={};   // modifications locales par faction
+async function loadMe(uid){
+  const seq=++LOAD_SEQ, before=Object.assign({},EDITS);
+  if(ME.uid!==uid){   // autre compte : rien à conserver
+    ME={uid:uid,role:null,factions:[],progress:{}}; ALLPROG={};
+    Object.keys(UNSAVED).forEach(function(k){ delete UNSAVED[k]; });
+  }
+  const prof=await sb.from('profiles').select('role,factions').eq('id',uid).single();
+  if(prof.error) throw prof.error;
+  const mine=await sb.from('hero_progress').select('faction,data').eq('user_id',uid);
+  if(mine.error) throw mine.error;
+  const next={uid:uid,role:prof.data.role,factions:prof.data.factions||[],progress:{}}, others={};
+  (mine.data||[]).forEach(function(r){ next.progress[r.faction]=r.data||{}; });
+  if(next.role==='admin'){
+    const all=await sb.from('hero_progress').select('user_id,faction,data');
+    if(all.error) throw all.error;
+    (all.data||[]).forEach(function(r){
+      if(r.user_id===uid) return;                       // ignorer mes propres lignes (bac à sable)
+      if(next.factions.indexOf(r.faction)>=0) return;   // pas mes factions
+      others[r.faction]=r.data||{};
+    });
+  }
+  if(seq<LOAD_DONE || ME.uid!==uid) return;             // une lecture plus récente est déjà passée
+  LOAD_DONE=seq;
+  Object.keys(ME.progress).forEach(function(f){         // un clic pendant la lecture ou non enregistré prime
+    if(UNSAVED[f] || EDITS[f]!==before[f]) next.progress[f]=ME.progress[f];
+  });
+  ME=next; ALLPROG=others;
+}
+function saveWarning(t){
+  let el=document.getElementById('saveWarn');
+  if(!t){ if(el) el.remove(); return; }
+  if(!el){
+    el=document.createElement('div'); el.id='saveWarn'; el.setAttribute('role','alert');
+    el.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;padding:10px 14px;background:#1c1410;color:#EBD9C0;border:1px solid #B5533C;border-radius:2px;text-align:center';
+    document.body.appendChild(el);
+  }
+  el.textContent=t;
 }
 let ADMIN_VIEW='sandbox';   // 'sandbox' : édition test · 'supervise' : progression réelle des joueurs (lecture seule)
 function heroMode(id){
@@ -90,7 +114,10 @@ function toggleAdminView(){
 }
 async function onSession(session){
   if(session){
-    try{ await withTimeout(loadMe(), 12000, 'loadme-timeout'); }catch(e){}
+    try{
+      await withTimeout(loadMe(session.user.id), 12000, 'loadme-timeout');
+      if(!Object.keys(UNSAVED).length) saveWarning('');
+    }catch(e){ saveWarning("Progression non rechargée. Vérifie ta connexion, puis recharge la page."); }
     renderAdminToggle();
     showApp(true); go(CUR,{keepScroll:true});
   }
@@ -99,9 +126,14 @@ async function onSession(session){
 function canTrack(id){ return ME.role==='admin' || (ME.factions||[]).indexOf(id)>=0; }
 async function saveProgress(fac){
   if(!sb||!ME.progress[fac]) return;
-  try{ const {data:{user}}=await sb.auth.getUser(); if(!user)return;
-    await sb.from('hero_progress').upsert({user_id:user.id,faction:fac,data:ME.progress[fac],updated_at:new Date().toISOString()},{onConflict:'user_id,faction'});
-  }catch(e){}
+  const stamp=EDITS[fac];
+  try{
+    const {data:{user}}=await sb.auth.getUser(); if(!user) throw new Error('no-user');
+    const {error}=await sb.from('hero_progress').upsert({user_id:user.id,faction:fac,data:ME.progress[fac],updated_at:new Date().toISOString()},{onConflict:'user_id,faction'});
+    if(error) throw error;
+    if(EDITS[fac]===stamp) delete UNSAVED[fac];
+    if(!Object.keys(UNSAVED).length) saveWarning('');
+  }catch(e){ saveWarning("Modification non enregistrée. Vérifie ta connexion, puis clique à nouveau."); }
 }
 function paintEntry(row){
   const fac=row.dataset.fac,key=row.dataset.key,seuil=parseInt(row.dataset.seuil,10)||1;
@@ -140,6 +172,7 @@ function adjustEntry(row,delta){
   const crownEl=document.querySelector('.hrow.crown[data-fac="'+fac+'"]');
   const wasU=row.classList.contains('unlocked'), wasC=!!(crownEl&&crownEl.classList.contains('unlocked'));
   ME.progress[fac][key]=c;
+  EDITS[fac]=(EDITS[fac]||0)+1; UNSAVED[fac]=true;
   paintEntry(row);
   updateCrown(fac); buildRecap(fac); saveProgress(fac);
   // effets de faction (fx-custodes.js) : ne fait rien si le module est absent
