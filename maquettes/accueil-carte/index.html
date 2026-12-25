@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Cytherea, bac à sable du Nœud</title>
-<meta name="claude:search" content="Bac à sable de la page d'accueil du site Cytherea : une carte du système façon écran d'auspex, en trois niveaux : le sous-secteur Cythonis et ses sept systèmes, le système et ses onze planètes, puis la planète Cytherea Prime en 3D, avec ses flèches-ruches, son chantier naval et sa lune.">
+<meta name="claude:search" content="Bac à sable de la page d'accueil du site Cytherea : une carte interactive à quatre niveaux, de la galaxie de Warhammer 40,000 au sous-secteur Cythonis, puis à ses sept systèmes et à leurs planètes en 3D. On clique pour voyager, et une fiche renvoie au dossier.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Share+Tech+Mono&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#0A0C0E;--ink2:#0F1215;--panel:#151A1F;--accent:#8FB0C4;--accent-bright:#C2D7E3;--accent-deep:#44606F;--bone:#E8DEC8;--bone-dim:#A99C82;--line:rgba(143,176,196,.2);--display:Marcellus,serif;--body:'Libre Caslon Text',Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--ink);color:var(--bone);font:18px/1.62 var(--body);overflow-x:clip;padding-bottom:150px}
+body{margin:0;background:var(--ink);color:var(--bone);font:18px/1.62 var(--body);overflow-x:clip;padding-bottom:40px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 h1,h2{font-family:var(--display);font-weight:400;margin:0}
 button{font:inherit;color:inherit}
@@ -32,10 +32,16 @@ header nav span{padding:7px 12px}header nav .on{background:var(--accent);color:v
 .hero .in{padding-top:clamp(450px,38vw,468px)}
 @media(max-width:640px){.hero .in{padding-top:430px}}
 .hero h1{text-shadow:0 2px 22px #0A0C0E,0 0 5px #0A0C0E}
-#lv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
-#lv button{min-height:44px;padding:8px 16px;background:rgba(21,26,31,.85);border:1px solid var(--accent-deep);border-radius:2px;font:.95rem var(--display);color:var(--bone);cursor:pointer}
-#lv button:hover{border-color:var(--accent)}
-#lv button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+#bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 18px;margin-top:14px}
+#bc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 6px;font:.98rem var(--display)}
+#bc button{min-height:44px;padding:6px 10px;background:none;border:0;color:var(--accent-bright);cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent-deep);text-underline-offset:5px}#bc button:hover{text-decoration-color:var(--accent-bright)}
+#bc span{padding:6px 10px;color:var(--bone)}#bc i{font-style:normal;color:var(--accent-deep)}
+#card{max-width:760px;margin:12px auto 0;padding:20px 24px 22px;background:rgba(21,26,31,.92);border:1px solid var(--accent-deep);text-align:left}
+#ct{font-size:1.5rem;line-height:1.2}#cm{margin:4px 0 0;font-size:.92rem;color:#EBA956}#cx{margin:12px 0 0;font-size:1rem;line-height:1.6;color:#D8CDB4}
+#cl{display:inline-block;padding:11px 20px;background:var(--accent);color:var(--ink);font:1rem var(--display);text-decoration:none}#cl:hover{background:var(--accent-bright)}#cl[hidden],#exl[hidden]{display:none}
+#exl{max-width:900px;margin:18px auto 0}#exl p{margin:0 0 8px;font-size:.95rem;color:#C9BEA5}#ex{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#ex button,#re{min-height:44px;padding:8px 14px;background:rgba(15,18,21,.9);border:1px solid var(--accent-deep);border-radius:2px;font:.95rem var(--display);color:var(--bone);cursor:pointer}#ex button:hover,#re:hover{border-color:var(--accent)}
+#re{margin-top:26px;color:var(--accent-bright)}
 .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:46px 0}
 .strip div{background:var(--ink2);padding:20px 14px;text-align:center}
 .strip b{display:block;font:400 2rem var(--display);color:var(--accent)}
@@ -48,7 +54,10 @@ header nav span{padding:7px 12px}header nav .on{background:var(--accent);color:v
   <div class="in">
     <h1 id="ttl">CYTHEREA</h1>
     <div class="sub">Le Nœud de Résonance</div>
-    <div id="lv" role="group" aria-label="Niveau de la carte"><button type="button" data-l="0">Sous-secteur</button><button type="button" data-l="1">Système</button><button type="button" data-l="2">Cytherea Prime</button></div>
+    <div id="bar"><nav id="bc" aria-label="Position sur la carte"></nav><a id="cl" target="_blank" rel="noopener">Ouvrir le dossier</a></div>
+    <section id="card" aria-live="polite"><h2 id="ct"></h2><p id="cm"></p><p id="cx"></p></section>
+    <div id="exl"><p>Aller vers</p><div id="ex"></div></div>
+    <button id="re" type="button">Rejouer la visite</button>
     <p class="lede">Le Mechanicus a ouvert une porte qu'il ne savait pas nommer. Cinq puissances ont entendu l'appel. Voici la chronique de ce qui répond depuis l'autre côté.</p>
   </div>
 </section>
@@ -57,31 +66,15 @@ header nav span{padding:7px 12px}header nav .on{background:var(--accent);color:v
   <div class="lore"><h2>Le système qui résonne</h2><p>Le système de Cytherea ne mourait pas. Il s'épuisait, ce qui est pire, parce que rien ne lui permettait de s'arrêter.</p></div>
 </main>
 
-<style>
-.dock{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--accent-deep);z-index:5}
-.dock .wrap{padding-top:12px;padding-bottom:12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.dock button{min-height:44px;padding:8px 14px;background:var(--ink2);border:1px solid var(--accent-deep);border-radius:2px;font:.95rem var(--display);cursor:pointer}
-.dock button:hover{border-color:var(--accent)}
-.dock button[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
-#note{flex:1 1 220px;margin:0;font-size:.86rem;line-height:1.45;color:#D8CDB4}
-.dock label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:.86rem}
-.dock input{width:20px;height:20px;accent-color:var(--accent)}
-@media(max-width:700px){body{padding-bottom:250px}.dock button{padding:8px 11px;font-size:.88rem}.strip b{font-size:1.4rem}}
-</style>
-<div class="dock"><div class="wrap">
-  <div class="seg" id="seg" role="group" aria-label="Version du sous-secteur"><button data-k="1" aria-pressed="false">A. Le réseau</button><button data-k="2" aria-pressed="false">B. Le volume</button><button data-k="3" aria-pressed="true">C. La Cicatrice</button></div>
-  <p id="note" aria-live="polite"></p>
-  <button id="re">Rejouer</button>
-  <label for="still"><input type="checkbox" id="still"> Sans mouvement</label>
-</div></div>
-
 <script src="tex.js"></script>
+<script src="gal.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),hero=$('hero'),cv=$('cv'),g=cv.getContext('2d'),ttl=$('ttl');
 const TAU=Math.PI*2,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 let W=0,H=0,D=2,t0=performance.now(),still=false,raf=0,seen=true,light=false;
+/* fiches lues dans systeme.js */
+const DOS={"etoile":{"n":"L'étoile","g":"Étoile","t":"Naine jaune de classe G, vieillissante, luminosité déclinante","p":null,"c":null,"x":"Une naine jaune qui décline. Elle a brûlé longtemps et brûlera longtemps encore, mais les instruments d'Occludus Rha enregistrent depuis six siècles une baisse de luminosité si lente qu'aucune génération d'observateurs n'en verra la fin. Les archives Mechanicus la classent en déclin normal.","par":"sys-cytherea"},"ceinture-kharvos":{"n":"Ceinture de Kharvos","g":"Champ d'astéroïdes","t":"Cordon de débris entre l'étoile et la première orbite","p":"~200 000 clandestins","c":"Non recensé","x":"Un cordon de débris rocheux tendu entre l'étoile et la première orbite, trop irrégulier pour porter un nom d'anneau et trop dense pour qu'on le traverse sans navigateur. Officiellement, rien n'y vit.","par":"sys-cytherea"},"kharvos":{"n":"Kharvos","g":"Planète","t":"Monde sans fonction","p":"Aucune","c":"Dead World","x":"Une bille de fer et de cendre à cuire au bord de l'étoile. Face jour à huit cents degrés, face nuit gelée, rien entre les deux qu'une ligne de crépuscule permanent large de quelques kilomètres où le métal se fissure et se ressoude à chaque rotation.","par":"sys-cytherea"},"cytherea-prime":{"n":"Cytherea Prime","g":"Planète","t":"Monde-ruche, capitale du système","p":"~52 Md civils, ~180 M militaires et administratifs","c":"Hive World, Populous Extremis","x":"Cinquante-deux milliards d'êtres humains empilés sous un ciel jaune sale.","par":"sys-cytherea"},"plaine-de-verre":{"n":"La Plaine de Verre","g":"Lieu","t":"Région vitrifiée, emplacement du Nœud","x":"Le forage a duré onze ans. La vitrification a duré neuf secondes.","par":"cytherea-prime"},"trone-fer-blanc":{"n":"Le Trône de Fer-Blanc","g":"Lieu","t":"Siège du Conseil Système","x":"Au sommet de la Flèche Primaire, une salle circulaire de fer poli, blanchi par dix siècles de polissage rituel. Douze fauteuils.","par":"cytherea-prime"},"cytherea-minor":{"n":"Cytherea Minor","g":"Lune","t":"Lune industrielle, défenses orbitales","p":"~900 M civils, ~12 M militaires et administratifs","c":"Moderate","x":"Une lune industrielle qui vit dans l'ombre de sa planète-mère et le sait. Neuf cents millions d'habitants dans des hab-dômes soudés à la roche, employés aux batteries de macro-canons, aux chantiers de radoub mineur, aux stations d'écoute orbitale.","par":"cytherea-prime"},"voidhold":{"n":"Voidhold","g":"Station orbitale","t":"Chantier naval, seul chantier de construction du sous-secteur","p":"~9 M civils, ~90 000 militaires et administratifs","c":"Low, industrielle","x":"Neuf millions de personnes vivant dans une structure qui n'a jamais touché une planète.","par":"cytherea-prime"},"seuil-aquila":{"n":"Seuil de l'Aquila","g":"Seuil warp","t":"Point de translation principal, entrée civile","p":null,"c":null,"x":"Le point de translation Mandeville principal, en bordure de système, aligné sur l'approche de Voidhold. Une balise astropathique y tourne en permanence, entretenue par un détachement de l'Escadre de Picket, et c'est par là que passe tout ce qui entre légalement dans Cytherea.","par":"cytherea-prime"},"solferrum":{"n":"Solferrum","g":"Planète","t":"Monde minier","p":"~1,4 Md civils, ~3 M militaires et administratifs","c":"Moderate","x":"Un monde foré jusqu'à l'os. Un milliard quatre cents millions d'habitants dont l'existence entière tourne autour de sept trous dans le sol.","par":"sys-cytherea"},"gueules-solferrum":{"n":"Les Gueules de Solferrum","g":"Lieu","t":"Puits d'extraction","x":"Sept puits à ciel ouvert, si vastes qu'on les distingue depuis l'orbite comme des taches sombres sur un disque rouge. Chacun descend en spirale sur des kilomètres, ceinturé de plateformes, de rails, de grues à contrepoids qui remontent le minerai par convois de mille tonnes.","par":"solferrum"},"masalis":{"n":"Masalis","g":"Planète","t":"Monde agricole","p":"~8 Md civils, ~9 M militaires et administratifs","c":"Populous, rurale","x":"Des steppes à perte de vue, sous un ciel plus large que partout ailleurs dans le système. Huit milliards d'agriculteurs cultivant des céréales-void sur des exploitations grandes comme des provinces, élevant du bétail vaticinatoire dont les troupeaux sont conduits par des bergers à cheval et…","par":"sys-cytherea"},"vulkanis-rho":{"n":"Vulkanis Rho","g":"Planète","t":"Monde industriel militarisé","p":"~31 Md civils, ~60 M militaires et administratifs","c":"Populous Extremis","x":"Trente et un milliards d'ouvriers sous un plafond de fumée qui n'a pas laissé passer la lumière du soleil depuis mille deux cents ans.","par":"sys-cytherea"},"cendre-basse":{"n":"Cendre-Basse","g":"Lune","t":"Lune-fonderie","p":"~60 M civils","c":"Low","x":"Une lune-fonderie, soixante millions d'habitants, ciel en permanence rougi par les rejets thermiques de la planète-mère. On y traite ce que Vulkanis Rho ne peut pas traiter en gravité : alliages coulés en orbite, composants de haute précision, tout ce qui exige le vide.","par":"vulkanis-rho"},"occludus-rha":{"n":"Occludus Rha","g":"Planète","t":"Monde Mechanicus","p":"~2 M civils, ~400 000 militaires et administratifs","c":"Low, spécialisée","x":"Deux millions d'âmes, dont moins de la moitié sont encore entièrement humaines.","par":"sys-cytherea"},"ossiana":{"n":"Ossiana","g":"Planète","t":"Monde religieux","p":"~11 Md civils, ~2 M militaires et administratifs","c":"Populous, cultuelle","x":"Onze milliards de fidèles sur un monde de montagnes.","par":"sys-cytherea"},"cathedrale-saint-vhalen":{"n":"La Cathédrale-Montagne de Saint Vhalen","g":"Lieu","t":"Siège du Cardinal d'Ossiana","x":"Trois mille mètres de roche creusée sur toute sa hauteur. La voie d'escaliers qui monte au sommet compte quarante jours de marche, sans abri, sans ravitaillement organisé, sous un climat qui se dégrade avec l'altitude. L'Ecclesiarchie ne compte pas les morts, elle compte les arrivées.","par":"ossiana"},"lacrima":{"n":"Lacrima","g":"Lune","t":"Lune-sanctuaire","p":"~80 000 civils","c":"Minimal","x":"Une lune, un sanctuaire, quatre-vingt mille prêtres. Une chapelle unique taillée dans la roche nue, où chaque pèlerin en route pour Ossiana doit faire halte, se confesser, recevoir l'autorisation de descendre. Ceux à qui on la refuse repartent. Personne ne dit ce qui motive un refus.","par":"ossiana"},"naogeth":{"n":"Naogeth","g":"Planète","t":"Monde-ruche mort","p":"Aucune (estimée à ~90 M au cataclysme)","c":"Mundus Damnatus","x":"Une ruche morte, en orbite huit, que personne n'a le droit de regarder.","par":"sys-cytherea"},"ruche-sepulcre":{"n":"La Ruche Sépulcre","g":"Lieu","t":"Ruche morte de Naogeth","x":"","par":"naogeth"},"parvis-mort":{"n":"Le Parvis Mort","g":"Lieu","t":"Esplanade d'entrée de la ruche","x":"L'esplanade d'entrée de la Ruche Sépulcre, autrefois place de marché pour cinquante millions de personnes. Aujourd'hui, une étendue de rockcrete fissuré sous l'ombre de la façade principale, jonchée de véhicules abandonnés en pleine circulation, portières ouvertes, moteurs rongés.","par":"ruche-sepulcre"},"strates-basses":{"n":"Les Strates Basses","g":"Lieu","t":"Profondeurs de la ruche","x":"Le ventre. Des corridors superposés sur des kilomètres de profondeur, effondrés par endroits, noyés d'obscurité ailleurs, où le moindre son revient trois fois avant de mourir. Les cartes pré-cataclysme existent, elles ne correspondent plus.","par":"ruche-sepulcre"},"coeur-mecanique":{"n":"Le Cœur Mécanique","g":"Lieu","t":"Ancien complexe générateur","x":"L'ancien complexe générateur au centre de la ruche. Réacteurs éteints depuis six cents ans, tours de refroidissement crevées, passerelles suspendues au-dessus de puits dont personne n'a mesuré le fond.","par":"ruche-sepulcre"},"bastion-ashkar":{"n":"Bastion Ashkar","g":"Planète","t":"Monde-garnison","p":"~600 000 civils, ~132 000 militaires","c":"Militaire","x":"Un monde entier consacré à une guerre qui n'est jamais venue.","par":"sys-cytherea"},"redoute-ashkar":{"n":"La Redoute d'Ashkar","g":"Lieu","t":"Fortification de garnison","x":"Murailles étagées, champs de tir couvrant l'horizon sur trente kilomètres, silos de défense enfoncés dans la roche mère, casemates redondantes, dépôts de munitions dimensionnés pour un siège de deux ans. Conçue pour tenir contre une invasion planétaire.","par":"bastion-ashkar"},"seuil-ashkar":{"n":"Seuil Ashkar","g":"Seuil warp","t":"Point de translation militaire, non cartographié","p":null,"c":null,"x":"Le second point de translation, non cartographié sur les routes civiles, réservé au Munitorum et à la Marine Impériale. Aligné sur Bastion Ashkar, surveillé directement par la garnison.","par":"bastion-ashkar"},"tarn-voidus":{"n":"Tarn Voidus","g":"Planète","t":"Géante gazeuse","p":"Aucune","c":"Sans fonction","x":"Une géante gazeuse aux anneaux fracturés, tempêtes permanentes, aucune fonction, aucune population. Sa masse capture des débris depuis des millions d'années, ce qui explique le Champ de Tarn et fait de son voisinage la zone la plus dangereuse à naviguer du système.","par":"sys-cytherea"},"echos-shard":{"n":"Echo's Shard","g":"Lune","t":"Lune fracturée","p":"~40 000 civils","c":"Minimal","x":"Une lune brisée par les marées gravitationnelles de sa planète-mère, fendue de crevasses profondes de plusieurs kilomètres.","par":"tarn-voidus"},"faille-echo":{"n":"La Faille d'Écho","g":"Lieu","t":"Crevasse à résonance acoustique","x":"La plus vaste des crevasses d'Echo's Shard. Sa géométrie produit une résonance acoustique naturelle : un son émis à une extrémité revient, amplifié, transformé, plusieurs minutes plus tard.","par":"echos-shard"},"champ-tarn":{"n":"Champ de Tarn","g":"Champ d'astéroïdes","t":"Débris capturés aux points trojans de Tarn Voidus","p":"Aucune","c":"Non recensé","x":"Débris rocheux et glacés capturés aux points trojans de Tarn Voidus. Navigation dangereuse, aucune installation permanente, mais des équipes de récupération y opèrent par saison ","par":"tarn-voidus"},"frostmark-carcer":{"n":"Frostmark Carcer","g":"Planète","t":"Colonie pénale","p":"~14 M condamnés, ~200 000 gardiens","c":"Pénale","x":"Quatorze millions de condamnés sur un monde de glace, gardés par deux cent mille hommes qui n'ont pas besoin de murs.","par":"sys-cytherea"},"vharn-solace":{"n":"Vharn Solace","g":"Système","t":"Capitale sous-sectorielle, siège administratif","p":"~40 Md","c":"Actif, autorité affaiblie","x":"Vharn Solace porte le titre mais plus la puissance. Monde civilisé aux vieilles institutions, siège du Gouverneur Sous-sectoriel et du tribunal des Arbites, avec des palais administratifs conçus pour gérer un sous-secteur connecté au reste de l'Imperium.","par":"cythonis"},"draev-kolt":{"n":"Draev Kolt","g":"Système","t":"Monde-forge militarisé","p":"~28 Md","c":"Actif, exsangue","x":"Draev Kolt est le monde-forge du sous-secteur, plus ancien et plus lourd que Vulkanis Rho, mais épuisé. Ses filons se tarissent, ses manufactorum tournent à capacité réduite, et son Fabricator Locum dépend désormais du minerai de Solferrum pour maintenir la production.","par":"cythonis"},"hesper":{"n":"Hesper","g":"Système","t":"Monde agricole, grenier du sous-secteur","p":"~6 Md","c":"Actif, rendement en chute","x":"Hesper nourrit le sous-secteur, ou l'a fait. Deux mauvaises récoltes consécutives et une infestation de rouille-void ont fait chuter le rendement de près d'un tiers. Masalis compense le déficit depuis huit ans.","par":"cythonis"},"anselms-reach":{"n":"Anselm's Reach","g":"Système","t":"Nœud de transit, relais warp","p":"~800 M","c":"Actif, saturé","x":"Anselm's Reach est le carrefour. Système pauvre en ressources mais riche en points de translation stables, trois seuils Mandeville distincts, ce qui en fait le passage obligé de tout trafic interne au sous-secteur.","par":"cythonis"},"vorn-tessine":{"n":"Vorn Tessine","g":"Système","t":"Monde civilisé mineur","p":"~4 Md","c":"Actif, replié","x":"Vorn Tessine s'est refermée sur elle-même. Monde civilisé au climat tempéré, autrefois destination de villégiature pour la noblesse du sous-secteur, aujourd'hui gouverné par un conseil de familles qui a cessé de répondre aux convocations de Solace.","par":"cythonis"},"kelmoradh":{"n":"Kelmoradh","g":"Système","t":"Système mort","p":"Aucune","c":"Silence depuis 60 ans","x":"Kelmoradh ne répond plus. Système frontalier de trois mondes, colonisé tardivement, qui a cessé toute transmission astropathique il y a environ soixante ans standard, bien avant la Cicatrix. Deux expéditions envoyées, aucune revenue.","par":"cythonis"},"cythonis":{"n":"Sous-secteur Cythonis","g":"Sous-secteur","t":"Sept systèmes, Imperium Nihilus","p":null,"x":"Le sous-secteur n'a pas été détruit par l'ouverture de la Cicatrix Maledictum, il a été oublié. Les tempêtes warp ont coupé les routes vers le reste du secteur Vharnaal, laissant sept systèmes livrés à eux-mêmes. L'Imperium n'a rien envoyé depuis, et n'a probablement rien à envoyer."}};
 /* ===== Cytherea Prime en 3D : sphère texturée, flèches-ruches, Voidhold, Escadre de Picket ===== */
 const M=1.95,SUN=(()=>{const v=[-.80,.50,.30],l=Math.hypot(...v);return v.map(x=>x/l)})(),TILT=.24;
 const VS='attribute vec2 a;varying vec2 v;void main(){v=a*1.22;gl_Position=vec4(a*1.22/'+M.toFixed(3)+',.999,1.);}';
@@ -109,11 +102,11 @@ void main(){float r=length(v);if(r>1.22)discard;vec3 l=normalize(L);float side=d
  c=1.-exp(-c*1.35);float a=smoothstep(1.,1.-px*1.6,r);gl_FragColor=vec4(mix(hc*halo*.6,c,a),mix(halo*.6,1.,a));}`;
 const VM=`attribute vec3 p,n;attribute vec3 k;uniform mat3 B;uniform vec3 C;uniform float S;varying vec3 P,N,K;void main(){P=C+B*p*S;N=B*n;K=k;gl_Position=vec4(P.xy/${M.toFixed(3)},-P.z*.3,1.);}`;
 /* K : u, v (longueurs), matière 0 pierre · 1 métal · 2 forge · 3 tuyères */
-const FM=`precision highp float;varying vec3 P,N,K;uniform float haze;
+const FM=`precision highp float;varying vec3 P,N,K;uniform float haze,free;
 float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.54);}
-void main(){float r2=dot(P.xy,P.xy);if(r2<1.&&P.z<sqrt(1.-r2))discard;
+void main(){float r2=dot(P.xy,P.xy);if(free<.5&&r2<1.&&P.z<sqrt(1.-r2))discard;
  vec3 l=normalize(vec3(-.80,.50,.30)),n=normalize(N);float b=dot(P,l),alt=length(P)-1.;
- float lit=smoothstep(-.05,.10,b+max(alt,0.)*.9);if(haze<.5)lit=(b<0.)?smoothstep(.96,1.06,dot(P,P)-b*b):1.;
+ float lit=smoothstep(-.05,.10,b+max(alt,0.)*.9);if(free>.5)lit=1.;else if(haze<.5)lit=(b<0.)?smoothstep(.96,1.06,dot(P,P)-b*b):1.;
  float d=max(dot(n,l),0.)*lit;vec3 base=K.z<.5?vec3(.40,.335,.26):vec3(.31,.275,.25);
  vec2 g=vec2(K.x,K.y)/.0105,c=floor(g),f=fract(g);
  vec3 o=base*(d*2.7+.05+.11*max(n.z,0.)+.13*(1.-lit)*max(dot(n,vec3(.25,.35,.9)),0.))+vec3(.085,.052,.022)*(1.-lit)*exp(-max(alt,0.)*7.);o*=.78+.22*step(.16,f.y);
@@ -155,10 +148,11 @@ let GL=null;const glc=document.createElement('canvas');
 function initGL(im){const x=glc.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:true,preserveDrawingBuffer:true});if(!x)return;
   const prog=(a,b)=>{const p=x.createProgram();for(const[ty,s]of[[x.VERTEX_SHADER,a],[x.FRAGMENT_SHADER,b]]){const o=x.createShader(ty);x.shaderSource(o,s);x.compileShader(o);if(!x.getShaderParameter(o,x.COMPILE_STATUS))throw Error(x.getShaderInfoLog(o));x.attachShader(p,o)}x.linkProgram(p);return p};
   const A=prog(VS,FS),B=prog(VM,FM),buf=d=>{const b=x.createBuffer();x.bindBuffer(x.ARRAY_BUFFER,b);x.bufferData(x.ARRAY_BUFFER,d,x.STATIC_DRAW);return{b,n:d.length/9}};
-  const quad=buf(new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]));x.bindTexture(x.TEXTURE_2D,x.createTexture());x.texImage2D(x.TEXTURE_2D,0,x.RGB,x.RGB,x.UNSIGNED_BYTE,im);
+  const quad=buf(new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]));const tP=x.createTexture();x.bindTexture(x.TEXTURE_2D,tP);x.texImage2D(x.TEXTURE_2D,0,x.RGB,x.RGB,x.UNSIGNED_BYTE,im);
   x.texParameteri(x.TEXTURE_2D,x.TEXTURE_WRAP_S,x.REPEAT);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_WRAP_T,x.CLAMP_TO_EDGE);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_MIN_FILTER,x.LINEAR);
   const ua=n=>x.getUniformLocation(A,n),ub=n=>x.getUniformLocation(B,n);x.useProgram(A);x.uniform3fv(ua('well'),TEX.well);
-  GL={x,A,B,quad,hives:buf(meshHives()),voidh:buf(meshVoid()),ship:buf(meshShip()),rot:ua('rot'),pulse:ua('pulse'),px:ua('px'),uB:ub('B'),uC:ub('C'),uS:ub('S'),uH:ub('haze'),aa:x.getAttribLocation(A,'a'),ap:x.getAttribLocation(B,'p'),an:x.getAttribLocation(B,'n'),ak:x.getAttribLocation(B,'k')}}
+  GL={x,A,B,quad,hives:buf(meshHives()),voidh:buf(meshVoid()),ship:buf(meshShip()),rot:ua('rot'),pulse:ua('pulse'),px:ua('px'),uB:ub('B'),uC:ub('C'),uS:ub('S'),uH:ub('haze'),uF:ub('free'),aa:x.getAttribLocation(A,'a'),ap:x.getAttribLocation(B,'p'),an:x.getAttribLocation(B,'n'),ak:x.getAttribLocation(B,'k'),tP};
+  const G=GL.G=prog(VS,FSG);GL.ga=x.getAttribLocation(G,'a');GL.gu={};for(const n of['mode','rot','px','emis','seed','atm','cA','cB','cC','k'])GL.gu[n]=x.getUniformLocation(G,n)}
 /* matrices en colonnes ; toView : repère planète -> écran */
 const mul=(a,b)=>{const o=[];for(let c=0;c<3;c++)for(let r=0;r<3;r++)o.push(a[r]*b[c*3]+a[3+r]*b[c*3+1]+a[6+r]*b[c*3+2]);return o},rY=a=>[Math.cos(a),0,-Math.sin(a),0,1,0,Math.sin(a),0,Math.cos(a)],rX=a=>[1,0,0,0,Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a)],rZ=a=>[Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a),0,0,0,1],app=(m,v)=>[0,1,2].map(r=>m[r]*v[0]+m[3+r]*v[1]+m[6+r]*v[2]);
 const toView=t=>mul(rZ(TILT),rY(-spin(t)));
@@ -166,24 +160,68 @@ const spin=t=>-.42+t*.05,beat=t=>.55+.45*Math.pow(.5+.5*Math.sin(t*TAU/6),2);
 /* orbites autour de la planète, en rayons planétaires */
 const orb=(m,rad,inc,roll)=>{const v=[Math.cos(m)*rad,0,Math.sin(m)*rad];return app(mul(rZ(roll),rX(inc)),v)};
 const wide=()=>W>=640,voidAt=t=>orb(.62-t*.03,wide()?1.66:1.22,.30,.10),shipAt=(t,i)=>orb(2.45-t*.05+i*.125,(wide()?1.46:1.2)+i*.04,.36,-.18+i*.012),moonAt=t=>orb(3.75-t*.022,wide()?1.78:1.28,.42,.16);
+function meshOn(){const{x}=GL;x.useProgram(GL.B);x.enable(x.DEPTH_TEST);for(const a of[GL.ap,GL.an,GL.ak])x.enableVertexAttribArray(a)}
+function drawMesh(m,B,C,S,h,free){const{x}=GL;x.bindBuffer(x.ARRAY_BUFFER,m.b);x.vertexAttribPointer(GL.ap,3,x.FLOAT,false,36,0);x.vertexAttribPointer(GL.an,3,x.FLOAT,false,36,12);x.vertexAttribPointer(GL.ak,3,x.FLOAT,false,36,24);x.uniformMatrix3fv(GL.uB,false,B);x.uniform3fv(GL.uC,C);x.uniform1f(GL.uS,S);x.uniform1f(GL.uH,h);x.uniform1f(GL.uF,free?1:0);x.drawArrays(x.TRIANGLES,0,m.n)}
 function globe(cx,cy,R,t,al,orbiters){if(!GL){sprite('cytherea-prime',cx,cy,R,-2.4,al);return}
   const s=Math.round(Math.min(1700,R*2*M*D)),{x}=GL;if(glc.width!==s)glc.width=glc.height=s;
   x.viewport(0,0,s,s);x.clearColor(0,0,0,0);x.clear(x.COLOR_BUFFER_BIT|x.DEPTH_BUFFER_BIT);x.disable(x.DEPTH_TEST);
   x.useProgram(GL.A);x.bindBuffer(x.ARRAY_BUFFER,GL.quad.b);x.enableVertexAttribArray(GL.aa);x.vertexAttribPointer(GL.aa,2,x.FLOAT,false,0,0);x.uniform1f(GL.rot,-spin(t));x.uniform1f(GL.pulse,beat(t));x.uniform1f(GL.px,2*M/s);x.drawArrays(x.TRIANGLES,0,6);
-  x.useProgram(GL.B);x.enable(x.DEPTH_TEST);for(const a of[GL.ap,GL.an,GL.ak])x.enableVertexAttribArray(a);
-  const draw=(m,B,C,S,h)=>{x.bindBuffer(x.ARRAY_BUFFER,m.b);x.vertexAttribPointer(GL.ap,3,x.FLOAT,false,36,0);x.vertexAttribPointer(GL.an,3,x.FLOAT,false,36,12);x.vertexAttribPointer(GL.ak,3,x.FLOAT,false,36,24);x.uniformMatrix3fv(GL.uB,false,B);x.uniform3fv(GL.uC,C);x.uniform1f(GL.uS,S);x.uniform1f(GL.uH,h);x.drawArrays(x.TRIANGLES,0,m.n)};
-  draw(GL.hives,toView(t),[0,0,0],1,1);
-  if(orbiters){draw(GL.voidh,mul(mul(rZ(.10),rX(.38)),rY(2.75+t*.02)),voidAt(t),1.22,0);for(let i=0;i<3;i++){const a=shipAt(t,i),b=shipAt(t+.5,i);draw(GL.ship,mul(rZ(Math.atan2(b[1]-a[1],b[0]-a[0])),rX(.4)),a,1.9,0)}}
+  meshOn();
+  drawMesh(GL.hives,toView(t),[0,0,0],1,1);
+  if(orbiters){drawMesh(GL.voidh,mul(mul(rZ(.10),rX(.38)),rY(2.75+t*.02)),voidAt(t),1.22,0);for(let i=0;i<3;i++){const a=shipAt(t,i),b=shipAt(t+.5,i);drawMesh(GL.ship,mul(rZ(Math.atan2(b[1]-a[1],b[0]-a[0])),rX(.4)),a,1.9,0)}}
   g.globalAlpha=al;g.drawImage(glc,cx-R*M,cy-R*M,R*2*M,R*2*M);g.globalAlpha=1}
+/* ===== autres mondes : texture tirée du dossier, ou surface générée ===== */
+const FSG=`precision highp float;varying vec2 v;uniform sampler2D T;uniform float mode,rot,px,emis,seed;uniform vec3 atm,cA,cB,cC;uniform vec4 k;
+const vec3 L=vec3(-.80,.50,.30);
+vec3 obj(vec3 n){float c=cos(.24),s=sin(.24);n=vec3(c*n.x+s*n.y,-s*n.x+c*n.y,n.z);float a=cos(rot),b=sin(rot);return vec3(a*n.x-b*n.z,n.y,b*n.x+a*n.z);}
+vec3 tx(vec3 q){return texture2D(T,vec2(atan(q.x,q.z)/6.2831853+.5,.5-asin(clamp(q.y,-1.,1.))/3.14159265)).rgb;}
+float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
+void main(){float r=length(v);if(r>1.22)discard;vec3 l=normalize(L);float side=dot(v/max(r,.001),l.xy);
+ float halo=exp(-max(r-1.,0.)*24.)*smoothstep(-.35,.85,side)*max(atm.r,max(atm.g,atm.b));vec3 hc=atm;
+ if(r>1.){gl_FragColor=vec4(hc*halo*.6,halo*.6)*smoothstep(1.22,1.1,r);return;}
+ float z=sqrt(max(1.-r*r,0.));vec3 n=vec3(v,z),q=obj(n);float nl=dot(n,l),sea=0.,cl=0.,li=0.;vec3 a,em=vec3(0.);
+ if(mode<.5){vec3 t=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.3:.3,(i==0||i==2)?-.3:.3)*px,w=v+o;t+=tx(obj(vec3(w,sqrt(1.-min(dot(w,w),.999)))));}t*=.25;
+  vec2 w=v+normalize(l.xy)*.012;float b=dot(t,vec3(.333)),b2=dot(w,w)<1.?dot(tx(obj(vec3(w,sqrt(1.-dot(w,w))))),vec3(.333)):b;nl+=(b-b2)*1.4;a=t*t*2.1+t*.25;
+  em=emis>=0.?t*emis*smoothstep(.10,.42,t.r-max(t.g,t.b)*1.2)*3.:t*(-emis)*smoothstep(.42,.75,b)*2.4;}
+ else{float f=fb(q*2.3+seed),g=fb(q*6.5+seed*2.1);
+  if(k.w>.5){float y=q.y*8.+fb(vec3(q.x*2.2,q.y*7.,q.z*2.2)+seed)*2.4;f=.5+.5*sin(y*2.1);a=mix(cA,cB,f)*(.72+.6*g);}
+  else{nl+=(g-fb(obj(normalize(n+l*.035))*6.5+seed*2.1))*2.2;a=mix(cB,cA,smoothstep(.32,.66,f*.65+g*.35))*(.6+.8*g);sea=k.x>0.?1.-smoothstep(k.x-.012,k.x+.012,f):0.;a=mix(a,cC,sea);
+   cl=smoothstep(.50,.74,fb(vec3(q.x*2.6,q.y*4.4,q.z*2.6)+seed*3.))*k.y;li=k.z*(1.-sea)*(smoothstep(.50,.70,fb(q*5.2-seed))*(.10+.9*pow(ns(q*95.),3.)*pow(ns(q*41.+3.),1.5)*3.)+smoothstep(.028,.0,abs(fb(q*3.1+seed*4.)-.5))*.35*ns(q*60.));
+   em=emis*vec3(1.,.36,.10)*smoothstep(.035,.0,abs(g-.47))*1.6;}}
+ float day=smoothstep(-.10,1.,nl);vec3 c=a*day*2.3+em*(1.-.6*day);
+ float sp=max(dot(n,normalize(l+vec3(0.,0.,1.))),0.);c+=vec3(1.,.93,.82)*pow(sp,40.)*.5*sea*(1.-cl);
+ c=mix(c,vec3(.80,.77,.72)*day*1.25,cl*.85);c+=vec3(1.,.67,.32)*li*(1.-smoothstep(.0,.45,day))*1.25*(1.-cl*.7);
+ float f=pow(1.-z,3.);c+=hc*f*smoothstep(-.3,.9,nl)*.95;c+=vec3(.12,.12,.13)*f*.3;
+ c=1.-exp(-c*1.35);float A=smoothstep(1.,1.-px*1.6,r);gl_FragColor=vec4(mix(hc*halo*.6,c,A),mix(halo*.6,1.,A));}`;
+/* surfaces générées : terre haute, terre basse, mer, [niveau de mer, nuages, lumières, bandes], atmosphère, lave */
+const KIND={capitale:[[.50,.44,.35],[.27,.25,.22],[.05,.08,.10],[.40,.45,1,0],[.95,.80,.60],0],forge:[[.42,.20,.11],[.14,.09,.08],[0,0,0],[0,.38,1,0],[1,.52,.28],.35],agricole:[[.50,.45,.20],[.24,.33,.14],[.05,.11,.15],[.38,.55,.12,0],[.75,.85,.70],0],
+ tempere:[[.27,.36,.18],[.46,.41,.28],[.04,.12,.20],[.50,.62,.4,0],[.55,.75,1],0],roche:[[.40,.35,.30],[.17,.15,.14],[0,0,0],[0,0,0,0],[.25,.23,.20],0],poussiere:[[.60,.41,.25],[.36,.22,.13],[0,0,0],[0,.18,0,0],[.75,.52,.32],0],
+ glace:[[.72,.82,.90],[.36,.50,.62],[0,0,0],[0,.2,0,0],[.55,.75,.95],0],gazeuse:[[.70,.55,.38],[.40,.28,.20],[0,0,0],[0,0,0,1],[.85,.68,.48],0],gazeuse2:[[.42,.56,.55],[.20,.31,.35],[0,0,0],[0,0,0,1],[.50,.75,.78],0],mort:[[.24,.24,.26],[.09,.09,.10],[0,0,0],[0,0,0,0],[.12,.12,.14],0],lave:[[.20,.11,.08],[.06,.05,.05],[0,0,0],[0,0,0,0],[.9,.35,.15],1]};
+/* mondes du dossier : atmosphère, lumière propre */
+const TXB={'kharvos':[[.55,.25,.12],1.2],'solferrum':[[.95,.45,.30],.12],'masalis':[[.72,.85,.68],0],'vulkanis-rho':[[.85,.55,.38],.7],'occludus-rha':[[.62,.70,.82],0],'ossiana':[[.60,.80,.98],0],'naogeth':[[.30,.33,.38],0],'bastion-ashkar':[[.62,.55,.44],0],'tarn-voidus':[[.45,.55,1],0],'frostmark-carcer':[[.65,.82,1],0],'cytherea-minor':[[.18,.20,.22],-1.2],'cendre-basse':[[.9,.28,.14],1.5],'lacrima':[[.22,.24,.26],0],'echos-shard':[[.20,.20,.22],0]};
+const WT={},WL={};
+function world(id){if(WT[id]||WL[id]||!TXB[id])return;WL[id]=1;const s=document.createElement('script');s.src='w-'+id+'.js';s.onload=()=>image(window.WTEX[id]).then(im=>{if(!GL)return;const x=GL.x,t=x.createTexture();x.bindTexture(x.TEXTURE_2D,t);x.texImage2D(x.TEXTURE_2D,0,x.RGB,x.RGB,x.UNSIGNED_BYTE,im);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_WRAP_S,x.REPEAT);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_WRAP_T,x.CLAMP_TO_EDGE);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_MIN_FILTER,x.LINEAR);x.bindTexture(x.TEXTURE_2D,GL.tP);WT[id]=t;delete SPC[id];if(still)go()});s.onerror=()=>{WL[id]=0};document.head.appendChild(s)}
+/* dessine un monde dans glc ; renvoie faux s'il n'est pas prêt */
+function drawWorld(id,s,ph){if(!GL)return false;const x=GL.x,b=BODY[id]||{},sta=b.kind==='station';if(!sta&&!b.kind&&!WT[id]){world(id);return false}
+  if(glc.width!==s)glc.width=glc.height=s;x.viewport(0,0,s,s);x.clearColor(0,0,0,0);x.clear(x.COLOR_BUFFER_BIT|x.DEPTH_BUFFER_BIT);
+  if(sta){meshOn();drawMesh(GL.voidh,mul(rX(.42),rY(ph*1.2+.5)),[0,.02,0],3.9,0,1);return true}
+  const u=GL.gu;x.disable(x.DEPTH_TEST);x.useProgram(GL.G);x.bindBuffer(x.ARRAY_BUFFER,GL.quad.b);x.enableVertexAttribArray(GL.ga);x.vertexAttribPointer(GL.ga,2,x.FLOAT,false,0,0);
+  const k=KIND[b.kind];x.uniform1f(u.mode,k?1:0);x.uniform1f(u.rot,-ph);x.uniform1f(u.px,2*M/s);x.uniform1f(u.seed,b.seed||0);x.uniform3fv(u.atm,k?k[4]:TXB[id][0]);x.uniform1f(u.emis,k?k[5]:TXB[id][1]);
+  if(k){x.uniform3fv(u.cA,k[0]);x.uniform3fv(u.cB,k[1]);x.uniform3fv(u.cC,k[2]);x.uniform4fv(u.k,k[3])}else x.bindTexture(x.TEXTURE_2D,WT[id]);
+  x.drawArrays(x.TRIANGLES,0,6);x.bindTexture(x.TEXTURE_2D,GL.tP);return true}
+/* vignettes des mondes sans portrait dans la planche */
+const SPC={};function thumb(id){if(SPC[id])return SPC[id];const s=420;if(!drawWorld(id,s,BODY[id]&&BODY[id].kind==='station'?.4:-.2))return null;const c=document.createElement('canvas'),q=s/M,st=BODY[id]&&BODY[id].kind==='station',w=st?s:q;c.width=c.height=200;c.getContext('2d').drawImage(glc,(s-w)/2,(s-w)/2,w,w,0,0,200,200);return SPC[id]=c}
 /* ===== le système ===== */
 const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mix=(a,b,x)=>a+(b-a)*x,image=src=>{const m=new Image;m.src=src;return m.decode().then(()=>m)};
 let spr=null,stars=[],belt=[],troj=[];
-function sprite(n,x,y,r,ls,al=1,dark=.8){if(!spr||r<.4)return;const[i,la]=TEX.meta[n];
-  g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(ls-la);g.drawImage(spr,i%4*176,(i>>2)*176,176,176,-r,-r,r*2,r*2);g.rotate(la);
+function sprite(n,x,y,r,ls,al=1,dark=.8){if(!spr||r<.4)return;const sh=TEX.meta[n],tb=sh?null:thumb(n),la=sh?sh[1]:-2.58,i=sh?sh[0]:0;if(BODY[n]&&BODY[n].kind==='station'){if(tb){g.globalAlpha=al;g.drawImage(tb,x-r*2.4,y-r*2.4,r*4.8,r*4.8);g.globalAlpha=1}return}
+  g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(ls-la);if(sh)g.drawImage(spr,i%4*176,(i>>2)*176,176,176,-r,-r,r*2,r*2);else if(tb)g.drawImage(tb,-r,-r,r*2,r*2);else{g.fillStyle='#5b5650';g.beginPath();g.arc(0,0,r,0,TAU);g.fill()}g.rotate(la);
   const q=g.createLinearGradient(-r,0,r,0);q.addColorStop(0,`rgba(4,6,8,${dark})`);q.addColorStop(.62,'rgba(4,6,8,.06)');q.addColorStop(1,'rgba(4,6,8,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,r*1.005,0,TAU);g.fill();g.restore()}
 /* textes repris de systeme.js : nom, type, population, classe, corps rattachés. a : rayon d'orbite, p : phase en degrés */
-const PL=[
+const PL0=[
 ['kharvos','I','Kharvos','Monde sans fonction','Aucune population','Dead World','',.55,0.19,140],
 ['cytherea-prime','II','Cytherea Prime','Monde-ruche, capitale du système','~52 Md civils','Populous Extremis','Cytherea Minor, Voidhold',1.2,0.271,23],
 ['solferrum','III','Solferrum','Monde minier','~1,4 Md civils','Moderate','',.85,0.352,172],
@@ -196,8 +234,25 @@ const PL=[
 ['tarn-voidus','X','Tarn Voidus','Géante gazeuse','Aucune population','Sans fonction',"Echo's Shard, Champ de Tarn",1.75,0.919,53],
 ['frostmark-carcer','XI','Frostmark Carcer','Colonie pénale','~14 M condamnés','Pénale','',.8,1,187]]
 .map(([k,num,n,ty,pop,cl,sat,s,a,p],i)=>({k,num,n,ty,pop,cl,sat,s,a,p:p*Math.PI/180,i}));
-const BELT={k:'',num:'',n:'Ceinture de Kharvos',ty:"Champ d'astéroïdes",pop:'~200 000 clandestins',cl:'Non recensé',sat:'',i:11};
-const ALL=[BELT,...PL],MOON={1:1,4:1,6:1,9:1},HEAD=['Cythonis-VII','Naine jaune de classe G','Solutio Extremis','~103,4 Md civils'];
+const BELT={k:'',id:'ceinture-kharvos',num:'',n:'Ceinture de Kharvos',ty:"Champ d'astéroïdes",pop:'~200 000 clandestins',cl:'Non recensé',sat:'',i:11};
+/* ===== les sept systèmes ===== Cytherea vient du dossier. Ailleurs, seul le monde principal est documenté : le reste est généré. */
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+const BODY={};   // réglages d'affichage par monde
+const PL=PL0.map(p=>({...p,red:p.k==='naogeth',ring:p.k==='tarn-voidus',seuil:p.k==='bastion-ashkar',mo:{'cytherea-prime':['cytherea-minor'],'vulkanis-rho':['cendre-basse'],'ossiana':['lacrima'],'tarn-voidus':['echos-shard']}[p.k]}));
+PL.forEach(p=>BODY[p.k]={ring:p.ring,mo:p.mo});for(const m of['cytherea-minor','cendre-basse','lacrima','echos-shard'])BODY[m]={};
+const SYS={cytherea:{id:'cytherea',nom:'Système Cytherea',pl:PL,fi:1,hi:1,main:'cytherea-prime',list:[BELT,...PL],head:['Cythonis-VII','Naine jaune de classe G','Solutio Extremis','~103,4 Md civils']}};
+/* mondes : [genre, taille] ; « * » marque le monde documenté */
+function make(id,doc,nom,court,seed,start,L,o={}){let hi=0;const pl=L.map(([kind,s,m],i)=>{const main=m==='*',k=main?'w-'+doc:id+'-'+(i+1),d=DOS[doc];if(main)hi=i;
+    BODY[k]={kind,seed:seed+i*3.7,ring:m==='o'};
+    return{k,num:main&&!/ [IVX]+$/.test(o.main||'')?ROM[i]:'',n:main?(o.main||court+' '+ROM[i]):court+' '+ROM[i],ty:main?(o.ty||d.t.split(',')[0]):o.dead?'Monde mort':'Corps non répertorié',pop:main?(d.p&&d.p!=='Aucune'?d.p:'Aucune population'):'',cl:'',sat:'',s,i,ring:m==='o',main,red:!!o.dead,a:.27+.73*(i+.0)/(Math.max(L.length-1,1)),p:start+i*2.42+(i%2)*.35}});
+  SYS[id]={id,nom,pl,fi:hi,hi,main:pl[hi].k,doc,list:pl,head:o.head,gates:o.gates,dead:o.dead}}
+make('solace','vharn-solace','Système Solace','Solace',3.1,.6,[['roche',.7],['poussiere',.85],['capitale',1.2,'*'],['roche',.8],['gazeuse',1.7,'o'],['glace',.9]],{main:'Vharn Solace',ty:'Capitale sous-sectorielle',head:['Capitale du sous-secteur','~40 Md','Actif, autorité affaiblie']});
+make('draev','draev-kolt','Système Draev Kolt','Draev Kolt',11.4,2.2,[['lave',.75],['forge',1.25,'*'],['roche',.7],['poussiere',.95],['gazeuse2',1.5]],{main:'Draev Kolt',head:['Monde-forge','~28 Md','Actif, exsangue']});
+make('hesper','hesper','Système Hesper','Hesper',21.7,4.0,[['roche',.7],['agricole',1.2,'*'],['glace',.8],['gazeuse',1.6]],{main:'Hesper',head:['Grenier du sous-secteur','~6 Md','Rendement en chute']});
+make('tessine','vorn-tessine','Système Vorn Tessine','Vorn Tessine',33.2,1.2,[['poussiere',.7],['roche',.8],['tempere',1.15,'*'],['gazeuse2',1.6,'o'],['glace',.75]],{main:'Vorn Tessine',head:['Monde civilisé mineur','~4 Md','Actif, replié']});
+make('anselm','anselms-reach',"Système Anselm's Reach",'Anselm',47.9,.9,[['roche',.7],['station',1.1,'*'],['poussiere',.8],['glace',.85]],{main:'Anselm Waystation',ty:'Station-relais',gates:[3.9,5.5,1.2],head:['Nœud de transit','~800 M','Trois seuils Mandeville']});
+make('kelmoradh','kelmoradh','Système Kelmoradh','Kelmoradh',58.3,.4,[['mort',.8],['mort',1.05,'*'],['mort',.9]],{main:'Kelmoradh II',ty:'Monde mort',dead:true,head:['Perdita','Silence depuis 60 ans','Interdit de navigation']});
+let sel={sys:'cytherea',pl:'cytherea-prime',body:null},HIT=[],HOV=null;const cur=()=>SYS[sel.sys];
 function seed(){const r=rnd(41);stars=[];belt=[];troj=[];for(let i=0;i<230;i++)stars.push([r(),r(),r()]);
   for(let i=0;i<300;i++)belt.push([r()*TAU,.112+r()*.04,(r()-.5)*.012,r()]);
   for(let i=0;i<110;i++){const q=(r()+r()+r()-1.5)*.32;troj.push([(i%2?1:-1)*TAU/6+q,(r()-.5)*.055*(1.2-Math.abs(q)),(r()-.5)*.02,r()])}}
@@ -206,23 +261,23 @@ const topOf=()=>ttl.getBoundingClientRect().top-hero.getBoundingClientRect().top
 /* place réservée à la carte, selon l'habillage */
 function layout(){const T=topOf();if(W<1000)return{T,cx:W/2,cy:T*.265,Rx:W*.42,sp:Math.min(.5,T*.2/(W*.42)),b:W<640?7:8};
   const Rx=Math.min(W*.5-120,540);return{T,cx:W/2,cy:T*.475,Rx,sp:Math.min(.56,T*.36/Rx),b:cl(Rx*.03,7,12.5)}}
-function system(t,cam,Lx){const{Rx,sp,b:bs}=Lx,zm=cam.z,dim=cam.dim;
+function system(t,cam,Lx,SY=cur()){const cy0=SY.id==='cytherea';const{Rx,sp,b:bs}=Lx,zm=cam.z,dim=cam.dim;
   const at=(a,r,h=0)=>{const X=Math.cos(a)*r,Z=Math.sin(a)*r,q=1+Z*.14;return[X*Rx,(Z*sp-h)*Rx,Z,q]};
-  const an=p=>p.p+t*.009*Math.pow(.6/p.a,.8),P=PL.map(p=>{const v=at(an(p),p.a);return{...p,x:v[0],y:v[1],z:v[2],q:v[3],r:p.s*bs*v[3]}});
-  const f=P[1],ox=cam.cx-f.x*cam.f*zm,oy=cam.cy-f.y*cam.f*zm,S=(x,y)=>[ox+x*zm,oy+y*zm];
+  const an=p=>p.p+t*.009*Math.pow(.6/p.a,.8),P=SY.pl.map(p=>{const v=at(an(p),p.a);return{...p,x:v[0],y:v[1],z:v[2],q:v[3],r:p.s*bs*v[3]}});
+  const f=P[SY.fi],ox=cam.cx-f.x*cam.f*zm,oy=cam.cy-f.y*cam.f*zm,S=(x,y)=>[ox+x*zm,oy+y*zm];
   if(cam.under)cam.under(S,at);
   const orbit=(p,fr)=>{g.beginPath();for(let i=0;i<=70;i++){const v=at((fr?0:Math.PI)+i/70*Math.PI,p.a),s=S(v[0],v[1]);i?g.lineTo(...s):g.moveTo(...s)}
-    const o=ST().orbit;g.strokeStyle=`rgba(${p.i===1?ST().hot:o},${(fr?.5:.27)*dim*(p.i===1?1.4:1)})`;g.lineWidth=p.i===1?1.4:1;g.stroke()};
+    const o=ST().orbit;g.strokeStyle=`rgba(${p.i===SY.hi?ST().hot:o},${(fr?.5:.27)*dim*(p.i===SY.hi?1.4:1)})`;g.lineWidth=p.i===SY.hi?1.4:1;g.stroke()};
   const dots=(list,b0,b1,fr,col)=>{for(const[a,r,h,k]of list){const v=at(a+b0,r+b1,h);if((v[2]>0)!==fr)continue;const s=S(v[0],v[1]),w=(.7+k*1.3)*Math.min(2.2,zm);g.fillStyle=`rgba(${col},${(.25+k*.55)*dim})`;if(w<2)g.fillRect(s[0],s[1],w,w);else{g.beginPath();g.arc(s[0],s[1],w/2,0,TAU);g.fill()}}};
-  const ta=an(PL[9]),half=fr=>{for(const p of PL)orbit(p,fr);dots(belt,t*.03,0,fr,'201,178,140');dots(troj,ta,PL[9].a,fr,'150,165,190');
-    for(const p of P.filter(p=>(p.z>0)===fr).sort((a,b)=>a.z-b.z)){const[x,y]=S(p.x,p.y),r=p.r*zm,st=Math.atan2(oy-y,ox-x);if(x<-r*3||x>W+r*3||y<-r*3||y>H+r*3)continue;const d=cl(.5+p.z*.28,.25,.8)*(p.i?1:.55);
-      const ring=b=>{if(p.i!==9)return;g.save();g.translate(x,y);g.rotate(-.32);g.scale(1,.3);g.strokeStyle=`rgba(150,166,205,${.62*dim})`;for(const[q,w,gs]of[[1.55,.13,[[.1,.9],[1.05,2.2],[2.5,3.1]]],[1.85,.08,[[.3,1.7],[1.95,2.9]]]])for(const[u,v]of gs){g.lineWidth=r*w;g.beginPath();g.arc(0,0,r*q,u+(b?Math.PI:0),v+(b?Math.PI:0));g.stroke()}g.restore()};
-      ring(true);const m=t*.5+p.i,mx=x+Math.cos(m)*r*1.9,my=y+Math.sin(m)*r*.62,mr=Math.max(1.3,r*.18),mv=()=>{if(!MOON[p.i])return;if(p.i===1)sprite('cytherea-minor',mx,my,mr*1.2,st,dim,d);else{g.fillStyle=`rgba(190,190,188,${.85*dim})`;g.beginPath();g.arc(mx,my,mr,0,TAU);g.fill()}};
-      if(Math.sin(m)<0)mv();sprite(p.k,x,y,r,st,p.i===1?cam.prime:dim,d);if(p.i===8&&zm<2){const u=x-r*2.3,w=y+r*1.5;g.globalAlpha=dim;g.strokeStyle='rgb(240,160,64)';g.lineWidth=1.2;g.beginPath();g.moveTo(u-4,w);g.lineTo(u,w-4);g.lineTo(u+4,w);g.lineTo(u,w+4);g.closePath();g.stroke();g.globalAlpha=1}if(Math.sin(m)>=0)mv();ring(false)}};
+  const ta=cy0?an(SY.pl[9]):0,half=fr=>{for(const p of SY.pl)orbit(p,fr);if(cy0)dots(belt,t*.03,0,fr,'201,178,140');if(cy0)dots(troj,ta,SY.pl[9].a,fr,'150,165,190');
+    for(const p of P.filter(p=>(p.z>0)===fr).sort((a,b)=>a.z-b.z)){const[x,y]=S(p.x,p.y),r=p.r*zm,st=Math.atan2(oy-y,ox-x);if(x<-r*3||x>W+r*3||y<-r*3||y>H+r*3)continue;const d=cl(.5+p.z*.28,.25,.8)*(cy0&&!p.i?.55:1);
+      const ring=b=>{if(!p.ring)return;g.save();g.translate(x,y);g.rotate(-.32);g.scale(1,.3);g.strokeStyle=`rgba(150,166,205,${.62*dim})`;for(const[q,w,gs]of[[1.55,.13,[[.1,.9],[1.05,2.2],[2.5,3.1]]],[1.85,.08,[[.3,1.7],[1.95,2.9]]]])for(const[u,v]of gs){g.lineWidth=r*w;g.beginPath();g.arc(0,0,r*q,u+(b?Math.PI:0),v+(b?Math.PI:0));g.stroke()}g.restore()};
+      ring(true);const m=t*.5+p.i,mx=x+Math.cos(m)*r*1.9,my=y+Math.sin(m)*r*.62,mr=Math.max(1.3,r*.18),mv=()=>{if(!p.mo)return;if(p.k==='cytherea-prime')sprite('cytherea-minor',mx,my,mr*1.2,st,dim,d);else{g.fillStyle=`rgba(190,190,188,${.85*dim})`;g.beginPath();g.arc(mx,my,mr,0,TAU);g.fill()}};
+      if(Math.sin(m)<0)mv();sprite(p.k,x,y,r,st,p.i===SY.fi?cam.prime:dim,d);if(p.seuil&&zm<2){const u=x-r*2.3,w=y+r*1.5;g.globalAlpha=dim;g.strokeStyle='rgb(240,160,64)';g.lineWidth=1.2;g.beginPath();g.moveTo(u-4,w);g.lineTo(u,w-4);g.lineTo(u+4,w);g.lineTo(u,w+4);g.closePath();g.stroke();g.globalAlpha=1}if(Math.sin(m)>=0)mv();ring(false)}};
   half(false);
-  const R=Math.max(9,Rx*.05)*zm;if(ox>-R*9&&ox<W+R*9){let q=g.createRadialGradient(ox,oy,R*.5,ox,oy,R*7);q.addColorStop(0,`rgba(255,196,110,${.6*dim})`);q.addColorStop(.18,`rgba(240,160,76,${.24*dim})`);q.addColorStop(1,'rgba(220,130,60,0)');g.fillStyle=q;g.fillRect(ox-R*7.5,oy-R*7.5,R*15,R*15);
-    q=g.createRadialGradient(ox-R*.1,oy-R*.1,0,ox,oy,R);q.addColorStop(0,`rgba(255,248,224,${dim})`);q.addColorStop(.6,`rgba(255,222,150,${dim})`);q.addColorStop(1,`rgba(238,158,70,${dim})`);g.fillStyle=q;g.beginPath();g.arc(ox,oy,R,0,TAU);g.fill()}
-  half(true);const bv=at(5.637,.132),aq=at(4.363,1.14);return{P,S,at,ox,oy,belt:S(bv[0],bv[1]),aq:S(aq[0],aq[1])}}
+  const R=Math.max(9,Rx*.05)*zm*(SY.dead?.55:1);if(ox>-R*9&&ox<W+R*9){let q=g.createRadialGradient(ox,oy,R*.5,ox,oy,R*7);q.addColorStop(0,`rgba(${SY.dead?'170,150,160':'255,196,110'},${.6*dim})`);q.addColorStop(.18,`rgba(${SY.dead?'120,100,112':'240,160,76'},${.24*dim})`);q.addColorStop(1,`rgba(${SY.dead?'100,90,100':'220,130,60'},0)`);g.fillStyle=q;g.fillRect(ox-R*7.5,oy-R*7.5,R*15,R*15);
+    q=g.createRadialGradient(ox-R*.1,oy-R*.1,0,ox,oy,R);q.addColorStop(0,`rgba(${SY.dead?'186,176,182':'255,248,224'},${dim})`);q.addColorStop(.6,`rgba(${SY.dead?'140,128,136':'255,222,150'},${dim})`);q.addColorStop(1,`rgba(${SY.dead?'92,82,90':'238,158,70'},${dim})`);g.fillStyle=q;g.beginPath();g.arc(ox,oy,R,0,TAU);g.fill()}
+  half(true);const gt=(SY.gates||[]).map(a=>{const v=at(a,1.1),q=S(v[0],v[1]);g.globalAlpha=dim;g.strokeStyle='rgb(255,214,140)';g.lineWidth=1.3;const z=6*Math.min(zm,1.6);g.beginPath();g.moveTo(q[0]-z,q[1]);g.lineTo(q[0],q[1]-z);g.lineTo(q[0]+z,q[1]);g.lineTo(q[0],q[1]+z);g.closePath();g.stroke();g.globalAlpha=1;return q});const bv=at(5.637,.132),aq=at(4.363,1.14);return{P,S,at,ox,oy,SY,gt,belt:S(bv[0],bv[1]),aq:S(aq[0],aq[1])}}
 
 /* ===== habillages Mechanicus ===== */
 const STY={orbit:'190,126,52',hot:'255,190,96',line:'240,160,64',name:'#FFDDA6',data:'#EBA956',warn:'#FF8E66',mono:1},ST=()=>STY;
@@ -232,24 +287,26 @@ function txt(s,x,y,px,col,al,o={}){if(al<.02||!s)return 0;let z=px;const fm=o.m?
 const cut=(x,y,w,h,c)=>{g.beginPath();g.moveTo(x+c,y);g.lineTo(x+w-c,y);g.lineTo(x+w,y+c);g.lineTo(x+w,y+h-c);g.lineTo(x+w-c,y+h);g.lineTo(x+c,y+h);g.lineTo(x,y+h-c);g.lineTo(x,y+c);g.closePath()};
 const bin=s=>[...s].map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join('');
 const deco=(s,k,sd)=>{if(k>=1)return s;const n=Math.floor(s.length*k);let o=s.slice(0,n);for(let i=n;i<Math.min(s.length,n+9);i++)o+=(Math.floor(sd*7+i*13+T0*17)%3)?'1':'0';return o};let T0=0;
-const warn=p=>p.i===7?ST().warn:null;
-function numTag(p,o,al){const[x,y]=o.S(p.x,p.y);txt(p.num,x,y-p.r-6,13,warn(p)||ST().name,al,{al:'center',halo:1})}
-function phone(o,_,al,L,t){const y0=L.T*.535,rh=(L.T-y0-14)/6,s=ST(),cw=W/2-14;for(const p of o.P)numTag(p,o,al);
-  ALL.forEach((p,i)=>{const x=i<6?12:W/2+6,y=y0+(i%6)*rh,k=al*sm(.5+i*.09,.9+i*.09,t);txt((p.num?p.num+' · ':'')+p.n,x+2,y+rh*.42,13.5,warn(p)||s.name,k,{max:cw-10});txt(p.ty.replace(' du système','')+(cw>300?' · '+p.pop+(p.sat?' · + '+p.sat:''):''),x+2,y+rh*.80,cw>300?12.5:11.5,s.data,k,{max:cw-10,m:W>=640})})}
-function cap(L,al,y){txt(HEAD.join('   ·   '),L.cx,y,14,ST().data,al,{al:'center',halo:1,m:ST().mono,max:W-40})}
+const warn=p=>p.red?ST().warn:null;
+const hit=(id,x0,y0,x1,y1,z=0)=>{if(id)HIT.push({id,x0,y0,x1,y1,z})};
+function numTag(p,o,al){const[x,y]=o.S(p.x,p.y);txt(p.num,x,y-p.r-6,13,warn(p)||ST().name,al,{al:'center',halo:1});hit(p.k,x-20,y-p.r-20,x+20,y+20,1)}
+function phone(o,_,al,L,t){const y0=L.T*.535,all=o.SY.list,nr=Math.max(4,Math.ceil(all.length/2)),rh=Math.min(44,(L.T-y0-14)/nr),s=ST(),cw=W/2-14;for(const p of o.P)numTag(p,o,al);
+  all.forEach((p,i)=>{const x=i<nr?12:W/2+6,y=y0+(i%nr)*rh,k=al*sm(.5+i*.09,.9+i*.09,t);hit(p.k||p.id,x,y,x+cw,y+rh);txt((p.num?p.num+' · ':'')+p.n,x+2,y+rh*.42,13.5,warn(p)||s.name,k,{max:cw-10});txt(p.ty.replace(' du système','')+(cw>300&&p.pop?' · '+p.pop+(p.sat?' · + '+p.sat:''):''),x+2,y+rh*.80,cw>300?12.5:11.5,s.data,k,{max:cw-10,m:W>=640})})}
+function cap(L,al,y,h){txt(h.join('   ·   '),L.cx,y,14,ST().data,al,{al:'center',halo:1,m:ST().mono,max:W-40})}
 /* 2. auspex : balayage, relevés collés aux mondes, décodés du binaire */
 function auspexUnder(L,t,al){return(S,at)=>{const{Rx,sp}=L,q=[L.cx,L.cy],R=Rx*1.14;g.save();g.translate(q[0],q[1]);g.scale(1,sp);const a=t*.7;
   const gr=g.createConicGradient?g.createConicGradient(a-1.1,0,0):null;if(gr){gr.addColorStop(0,'rgba(240,150,50,0)');gr.addColorStop(1.1/TAU,`rgba(240,150,50,${.26*al})`);gr.addColorStop(1.1/TAU+.001,'rgba(240,150,50,0)');gr.addColorStop(1,'rgba(240,150,50,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,TAU);g.fill()}
   g.strokeStyle=`rgba(240,160,64,${.42*al})`;g.lineWidth=1.2;g.beginPath();g.arc(0,0,R,0,TAU);g.stroke();g.beginPath();for(let i=0;i<120;i++){const b=i/120*TAU,k=i%10?.015:.04;g.moveTo(Math.cos(b)*R,Math.sin(b)*R);g.lineTo(Math.cos(b)*R*(1+k),Math.sin(b)*R*(1+k))}for(let i=0;i<4;i++){const b=i*Math.PI/2;g.moveTo(Math.cos(b)*Rx*.16,Math.sin(b)*Rx*.16);g.lineTo(Math.cos(b)*R,Math.sin(b)*R)}g.stroke();g.restore()}}
 let place={};   // positions calculées à l'arrivée sur une vue, puis révisées en douceur
-const AQ={k:'',num:'',n:"Seuil de l'Aquila",ty:'Entrée civile',pop:'',sat:'',i:12};
-function tags(it,id,t,rv,al,box,ord){const s=ST(),z1=15.5,z2=12.5,key=W+'x'+L0();T0=t;
+const AQ={k:'',id:'seuil-aquila',num:'',n:"Seuil de l'Aquila",ty:'Entrée civile',pop:'',sat:'',i:12};
+function tags(it,id,t,rv,al,box,ord){const s=ST(),z1=15.5,z2=12.5,key=W+'x'+L0()+it.map(i=>i.id).join();T0=t;
   it.forEach(i=>{i.ls=[i.ls[0],...i.ls.slice(1).filter(Boolean)];g.font=`${z1}px ${MF}`;i.w=g.measureText(i.ls[0]).width;g.font=`${z2}px ${MF}`;for(const q of i.ls.slice(1))i.w=Math.max(i.w,g.measureText(q).width);i.h=19+(i.ls.length-1)*13});
   let P=place[id];if(!P||P.key!==key||t<P.t){let S=null,m=1e18;for(let i=0;i<4;i++){const q=solve(it,{...box,pass:5,rot:i*4});if(q.tot<m){m=q.tot;S=q.S}}P=place[id]={key,t,S,cur:S.map(c=>({x:c.s*c.dx,y:c.dy}))}}
   else if(t-P.t>3.5&&!still){P.S=solve(it,{...box,pass:2},P.S).S;P.t=t}
   it.forEach((i,j)=>{const c=P.S[j],q=P.cur[j],o=ord.indexOf(j),k=al*sm(.4+o*.16,.8+o*.16,rv),dk=cl((rv-.5-o*.16)/1);q.x+=(c.s*c.dx-q.x)*.06;q.y+=(c.dy-q.y)*.06;if(k<.02)return;
-    const rv2=i.r*(i.v||1),sx=c.s,lx=sx>0?Math.min(i.x+q.x,W-10-i.w):Math.max(i.x+q.x,i.w+10),ly=cl(i.y+q.y,38,box.y1+19-i.h),r=i.r,b=Math.min(7,r*.6),col=i.red?s.warn:`rgb(${s.line})`;
-    g.globalAlpha=k*.9;g.strokeStyle=col;g.lineWidth=i.big?1.8:1.2;g.beginPath();
+    const rv2=i.r*(i.v||1),sx=c.s,lx=sx>0?Math.min(i.x+q.x,W-10-i.w):Math.max(i.x+q.x,i.w+10),ly=cl(i.y+q.y,38,box.y1+19-i.h),r=i.r,b=Math.min(7,r*.6),col=i.red?s.warn:`rgb(${s.line})`,on=i.id&&i.id===HOV;
+    {const bx=sx>0?lx:lx-i.w;hit(i.id,bx-6,ly-17,bx+i.w+6,ly+i.h-14);hit(i.id,i.x-r-4,i.y-rv2-4,i.x+r+4,i.y+rv2+4,1);if(on){g.globalAlpha=k*.16;g.fillStyle='#FFC46A';g.fillRect(bx-6,ly-17,i.w+12,i.h+3);g.globalAlpha=1}}
+    g.globalAlpha=k*.9;g.strokeStyle=on?'#FFF1D2':col;g.lineWidth=on||i.big?1.9:1.2;g.beginPath();
     if(i.mark){g.moveTo(i.x-7,i.y);g.lineTo(i.x,i.y-7);g.lineTo(i.x+7,i.y);g.lineTo(i.x,i.y+7);g.closePath();g.moveTo(i.x,i.y-12);g.lineTo(i.x,i.y-7);g.moveTo(i.x,i.y+7);g.lineTo(i.x,i.y+12)}
     else for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(i.x+u*r,i.y+v*(rv2-b));g.lineTo(i.x+u*r,i.y+v*rv2);g.lineTo(i.x+u*(r-b),i.y+v*rv2)}
     const ex=lx-sx*3,ey=ly-5;g.moveTo(i.x+sx*r,Math.abs(q.y)>rv2?i.y+Math.sign(q.y)*rv2:i.y);if(Math.abs(ex-i.x)>r+14)g.lineTo(ex-sx*9,ey);g.lineTo(ex,ey);g.stroke();g.globalAlpha=1;
@@ -257,9 +314,10 @@ function tags(it,id,t,rv,al,box,ord){const s=ST(),z1=15.5,z2=12.5,key=W+'x'+L0()
     i.ls.forEach((l,n)=>txt(deco(l,dk,j+n*3),lx,n?ly+n*13:ly-1,n?z2:z1,n?s.data:i.red?s.warn:s.name,k,{al:sx<0?'right':'left',halo:1,m:1}))})}
 const L0=()=>Math.round(topOf());
 function binary(t,al){const B=bin('CYTHEREA');g.font=`12px ${MF}`;g.textAlign='left';const w=g.measureText('0').width;g.globalAlpha=.34*al;g.fillStyle=ST().data;for(let i=-1;i<W/w+1;i++)g.fillText(B[((i+Math.floor(t*3))%64+64)%64],i*w,13);g.globalAlpha=1}
-function ausp(o,t,al,L,rv){const it=[...o.P,BELT,AQ].map(p=>{const[x,y]=p.i<11?o.S(p.x,p.y):p.i===11?o.belt:o.aq;
-    return{x,y,r:p.i<11?p.r*(p.i===9?1.5:1)+4:p.i===11?5:11,ls:[(p.num?p.num+' ':'')+p.n,p.ty.replace(', capitale du système',', capitale'),p.pop,p.sat&&'+ '+p.sat],red:p.i===7,mark:p.i===12}});
-  tags(it,'sys',t,rv,al,{x0:8,x1:W-8,y0:20,y1:L.T-28,sx:L.cx,sy:L.cy,sr:L.Rx*.05+4},[1,4,7,2,9,5,10,3,8,0,6,11,12]);cap(L,al,L.T-4)}
+function ausp(o,t,al,L,rv){const SY=o.SY,cy0=SY.id==='cytherea',it=[...o.P,...(cy0?[BELT,AQ]:[])].map(p=>{const[x,y]=p.k?o.S(p.x,p.y):p===BELT?o.belt:o.aq;
+    return{id:p.k||p.id,x,y,r:p.k?p.r*(p.ring?1.5:1)+4:p===BELT?5:11,ls:[(p.num?p.num+' ':'')+p.n,p.ty.replace(', capitale du système',', capitale'),p.pop,p.sat&&'+ '+p.sat],red:p.red,mark:p===AQ}});
+  if(SY.gates)it.push({id:SY.main,x:o.gt[0][0],y:o.gt[0][1],r:9,ls:['Seuils Mandeville','Trois points de translation'],mark:1});
+  tags(it,'sys',t,rv,al,{x0:8,x1:W-8,y0:20,y1:L.T-28,sx:L.cx,sy:L.cy,sr:L.Rx*.05+4},cy0?[1,4,7,2,9,5,10,3,8,0,6,11,12]:it.map((_,i)=>i));cap(L,al,L.T-4,SY.head)}
 
 /* place les étiquettes : 12 mondes et lieux, chacun essaie plusieurs positions, on garde l'ensemble le moins encombré */
 function solve(it,B,prev){const ov=(a,b,m)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)+m-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)+m-Math.max(a.y,b.y));
@@ -272,24 +330,37 @@ function solve(it,B,prev){const ov=(a,b,m)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)
     S.forEach((o,m)=>{if(m===n||!o)return;const bb=box(it[m],o);k+=ov(b,bb,5)*2.2;const s2=seg(it[m],o);if(cr(sg,s2))k+=90;
       for(const[p,q]of[[sg,bb],[s2,b]])for(const u of[.35,.6,.85]){const X=p[0]+(p[2]-p[0])*u,Y=p[1]+(p[3]-p[1])*u;if(X>q.x-2&&X<q.x+q.w+2&&Y>q.y&&Y<q.y+q.h)k+=45}});
     if(prev&&prev[n])k+=(Math.abs(prev[n].dy-c.dy)+Math.abs(prev[n].dx-c.dx))*.5+(prev[n].s!==c.s?60:0);return k};
-  const S=Array(it.length).fill(null);let tot=0;for(let pass=0;pass<(B.pass||7);pass++){tot=0;for(let j=0;j<it.length;j++){const n=(j*(B.rot?5:1)+(B.rot||0))%it.length;let b=1e18,bc=null;for(const c of C[n]){const k=cost(n,c,S);if(k<b){b=k;bc=c}}S[n]=bc;tot+=b}}
+  const S=Array(it.length).fill(null);let tot=0;for(let pass=0;pass<(B.pass||7);pass++){tot=0;for(let j=0;j<it.length;j++){const n=(j*(B.rot?(it.length%5?5:it.length%3?3:7):1)+(B.rot||0))%it.length;let b=1e18,bc=null;for(const c of C[n]){const k=cost(n,c,S);if(k<b){b=k;bc=c}}S[n]=bc;tot+=b}}
   return{S,tot}}
 /* ===== vue rapprochée ===== */
 const rest=()=>{const T=topOf();return{x:W/2,y:T*.555,R:Math.min(T*.40,W*.335)}};
 function veil(al=1){const T=topOf(),q=g.createLinearGradient(0,T-T*.12,0,T+ttl.offsetHeight*1.05);q.addColorStop(0,'rgba(10,12,14,0)');q.addColorStop(.6,'rgba(10,12,14,.7)');q.addColorStop(1,'#0A0C0E');g.globalAlpha=al;g.fillStyle=q;g.fillRect(0,T-T*.12,W,H);g.globalAlpha=1}
-function lab(x,y,r,sd,name,l2,l3,al,dy=0){if(al<.02)return;if(sd<0&&x-r-250<0)sd=x>250?-1:1;const s=ST(),m=s.mono;g.font=`16px ${m?MF:DF}`;let w=g.measureText(name).width;g.font=`12.5px ${m?MF:DF}`;for(const q of[l2,l3])if(q)w=Math.max(w,g.measureText(q).width);w+=22;const h=l3?56:l2?41:27;
+function lab(id,x,y,r,sd,name,l2,l3,al,dy=0){if(al<.02)return;if(sd<0&&x-r-250<0)sd=x>250?-1:1;const s=ST(),m=s.mono;g.font=`16px ${m?MF:DF}`;let w=g.measureText(name).width;g.font=`12.5px ${m?MF:DF}`;for(const q of[l2,l3])if(q)w=Math.max(w,g.measureText(q).width);w+=22;const h=l3?56:l2?41:27;
   let lx=x+sd*(r+30);if(sd>0&&lx+w>W-6)lx=W-6-w;if(sd<0&&lx-w<6)lx=6+w;const bx=sd>0?lx:lx-w,by=cl(y+dy-h/2,6,topOf()-h-4),ex=sd>0?bx:bx+w,ey=by+h/2;
   g.globalAlpha=al;g.strokeStyle=`rgb(${s.line})`;g.lineWidth=1.2;const c=r+4,b=Math.min(8,c*.5);g.beginPath();for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(x+u*c,y+v*(c-b));g.lineTo(x+u*c,y+v*c);g.lineTo(x+u*(c-b),y+v*c)}g.moveTo(x+sd*c,y);g.lineTo(ex-sd*8,ey);g.lineTo(ex,ey);g.stroke();
-  cut(bx,by,w,h,6);g.fillStyle='rgba(16,12,8,.78)';g.fill();g.strokeStyle=`rgba(${s.line},.7)`;g.stroke();g.globalAlpha=1;txt(name,bx+11,by+18,16,s.name,al,{m});txt(l2,bx+11,by+33,12.5,s.data,al,{m});txt(l3,bx+11,by+47,12.5,s.data,al,{m})}
+  hit(id,bx,by,bx+w,by+h);hit(id,x-c,y-c,x+c,y+c,1);const on=id&&id===HOV;cut(bx,by,w,h,6);g.fillStyle=on?'rgba(70,48,20,.92)':'rgba(16,12,8,.78)';g.fill();g.strokeStyle=`rgba(${s.line},.7)`;g.stroke();g.globalAlpha=1;txt(name,bx+11,by+18,16,s.name,al,{m});txt(l2,bx+11,by+33,12.5,s.data,al,{m});txt(l3,bx+11,by+47,12.5,s.data,al,{m})}
 function prime(t,al){const c=rest(),pt=v=>[c.x+v[0]*c.R,c.y-v[1]*c.R,v[2]],hid=v=>v[2]<0&&Math.hypot(v[0],v[1])<1.03;
   const mo=moonAt(t),mp=pt(mo),mr=c.R*(W<640?.085:.105),moon=()=>sprite('cytherea-minor',mp[0],mp[1],mr,-2.58,al,.7);
   if(mo[2]<0)moon();globe(c.x,c.y,c.R,t,1,true);if(mo[2]>=0)moon();veil();
-  const V=toView(t),vo=voidAt(t),vp=pt(vo),sh=shipAt(t,1),sp=pt(sh),wl=app(V,TEX.well),wp=pt(wl),fd=app(V,[Math.cos(FLECHE[1])*Math.sin(FLECHE[0]),Math.sin(FLECHE[1]),Math.cos(FLECHE[1])*Math.cos(FLECHE[0])]),fp=pt(fd.map(q=>q*1.22)),side=p=>p[0]<c.x?-1:1;
-  const k=[!hid(vo)&&[vp,c.R*.27,'Voidhold','Chantier naval','~9 M civils',0],!hid(mo)&&[mp,mr,'Cytherea Minor','Lune industrielle','~900 M civils',0],!hid(sh)&&[sp,c.R*.13,'Escadre de Picket','Flotte système, basée à Voidhold','',0],
-    fd[2]>.05&&[fp,9,'Flèche Primaire','Siège du Conseil Système','',-26,sm(.05,.2,fd[2])],wl[2]>.25&&[wp,11,'Plaine de Verre','Emplacement du Nœud','',30,sm(.25,.45,wl[2])]].filter(Boolean);
-  if(W<1000){const i=Math.floor(t/3.4)%k.length,h=t/3.4%1,q=k[i];lab(q[0][0],q[0][1],q[1]*.8,side(q[0]),q[2],q[3],q[4],al*sm(0,.12,h)*(1-sm(.9,1,h))*(q[6]??1),q[0][1]<c.y?-44:44);return}
-  for(const sd of[-1,1]){const q=k.filter(o=>side(o[0])===sd);q.forEach(o=>o.y=o[0][1]+o[5]);q.sort((a,b)=>a.y-b.y);for(let n=0;n<40;n++)for(let i=1;i<q.length;i++){const d=58-(q[i].y-q[i-1].y);if(d>0){q[i].y+=d/2;q[i-1].y-=d/2}}q.forEach(o=>o[5]=o.y-o[0][1])}
-  k.forEach((q,i)=>lab(q[0][0],q[0][1],q[1],side(q[0]),q[2],q[3],q[4],al*sm(.3+i*.35,.8+i*.35,t-1.4)*(q[6]??1),q[5]))}
+  const V=toView(t),vo=voidAt(t),vp=pt(vo),sh=shipAt(t,1),sp=pt(sh),wl=app(V,TEX.well),wp=pt(wl),fd=app(V,[Math.cos(FLECHE[1])*Math.sin(FLECHE[0]),Math.sin(FLECHE[1]),Math.cos(FLECHE[1])*Math.cos(FLECHE[0])]),fp=pt(fd.map(q=>q*1.22)),zz=0;
+  labels([!hid(vo)&&['voidhold',vp,c.R*.27,'Voidhold','Chantier naval','~9 M civils',0],!hid(mo)&&['cytherea-minor',mp,mr,'Cytherea Minor','Lune industrielle','~900 M civils',0],!hid(sh)&&['voidhold',sp,c.R*.13,'Escadre de Picket','Flotte système, basée à Voidhold','',0],
+    fd[2]>.05&&['trone-fer-blanc',fp,9,'Flèche Primaire','Siège du Conseil Système','',-26,sm(.05,.2,fd[2])],wl[2]>.25&&['plaine-de-verre',wp,11,'Plaine de Verre','Emplacement du Nœud','',30,sm(.25,.45,wl[2])]],t,al,c)}
+function labels(k,t,al,c){k=k.filter(Boolean);if(!k.length)return;const side=p=>p[0]<c.x?-1:1;for(const q of k)hit(q[0],q[1][0]-q[2]-5,q[1][1]-q[2]-5,q[1][0]+q[2]+5,q[1][1]+q[2]+5,1);
+  if(W<1000){const i=Math.floor(t/3.4)%k.length,h=t/3.4%1,q=k[i];lab(q[0],q[1][0],q[1][1],q[2]*.8,side(q[1]),q[3],q[4],q[5],al*sm(0,.12,h)*(1-sm(.9,1,h))*(q[7]??1),q[1][1]<c.y?-44:44);return}
+  for(const sd of[-1,1]){const q=k.filter(o=>side(o[1])===sd);q.forEach(o=>o.y=o[1][1]+o[6]);q.sort((a,b)=>a.y-b.y);for(let n=0;n<40;n++)for(let i=1;i<q.length;i++){const d=58-(q[i].y-q[i-1].y);if(d>0){q[i].y+=d/2;q[i-1].y-=d/2}}q.forEach(o=>o[6]=o.y-o[1][1])}
+  k.forEach((q,i)=>lab(q[0],q[1][0],q[1][1],q[2],side(q[1]),q[3],q[4],q[5],al*sm(.3+i*.3,.8+i*.3,t-1.4)*(q[7]??1),q[6]))}
+/* tout autre monde : surface, lunes, lieux du dossier */
+const PLC={'solferrum':['gueules-solferrum','Gueules de Solferrum',.02,-.30],'ossiana':['cathedrale-saint-vhalen','Cathédrale de Saint Vhalen',.12,.22],'naogeth':['ruche-sepulcre','Ruche Sépulcre',-.42,-.12],'bastion-ashkar':['redoute-ashkar',"Redoute d'Ashkar",.31,.18],'echos-shard':['faille-echo',"Faille d'Écho",.14,0]};
+const sat1=t=>orb(.55-t*.03,W>=640?1.70:1.30,.34,.12);
+function bodyAt(id,cx,cy,R,t,al){const b=BODY[id]||{},st=b.kind==='station',rc=id==='tarn-voidus'?'158,172,214':'198,178,146',ring=f=>{if(!b.ring)return;g.save();g.globalAlpha=al;g.translate(cx,cy);g.rotate(-.30);g.scale(1,.27);for(const[q,w,gs,a]of[[1.42,.10,[[.1,.9],[1.02,2.2],[2.45,3.1]],.5],[1.62,.17,[[.05,1.3],[1.42,2.5],[2.62,3.12]],.75],[1.86,.09,[[.3,1.7],[1.95,2.9]],.55]])for(const[u,v]of gs){g.strokeStyle=`rgba(${rc},${a})`;g.lineWidth=R*w;g.beginPath();g.arc(0,0,R*q,u+(f?0:Math.PI),v+(f?0:Math.PI));g.stroke()}g.restore()};
+  ring(0);const s=Math.round(Math.min(1500,R*2*M*D));if(drawWorld(id,s,(st?.3:0)+t*(st?.09:.035))){g.globalAlpha=al;g.drawImage(glc,cx-R*M,cy-R*M,R*2*M,R*2*M);g.globalAlpha=1}else if(!st)sprite(id,cx,cy,R,-2.58,al,.7);ring(1)}
+function other(id,t,al){const c=rest(),b=BODY[id]||{};if(b.ring)c.R*=.74;const mo=(b.mo||[]).map(m=>({m,v:sat1(t)})),pt=v=>[c.x+v[0]*c.R,c.y-v[1]*c.R,v[2]],hid=v=>v[2]<0&&Math.hypot(v[0],v[1])<1.03,mr=c.R*.13,md=q=>{world(q.m);sprite(q.m,...pt(q.v).slice(0,2),mr,-2.58,al,.7)};
+  mo.filter(q=>q.v[2]<0).forEach(md);bodyAt(id,c.x,c.y,c.R,t,al);mo.filter(q=>q.v[2]>=0).forEach(md);veil();
+  const k=mo.filter(q=>!hid(q.v)).map(q=>[q.m,pt(q.v),mr,DOS[q.m].n,DOS[q.m].t,DOS[q.m].p,0]),p=PLC[id];
+  if(p){const v=app(mul(rZ(TILT),rY(t*.035)),[Math.cos(p[3])*Math.sin(p[2]),Math.sin(p[3]),Math.cos(p[3])*Math.cos(p[2])]);if(v[2]>.15)k.push([p[0],pt(v),11,p[1],DOS[p[0]].t,'',-24,sm(.15,.35,v[2])])}
+  if(id==='tarn-voidus')k.push(['champ-tarn',[c.x-c.R*2.4,c.y+c.R*.5,1],7,'Champ de Tarn','Débris aux points trojans','',0]);
+  if(id==='bastion-ashkar')k.push(['seuil-ashkar',[c.x+c.R*1.7,c.y-c.R*.5,1],7,'Seuil Ashkar','Translation militaire','',0]);
+  labels(k,t,al,c)}
 
 /* ===== le sous-secteur Cythonis : sept systèmes, six routes (textes de systeme.js) =====
    Le dossier ne donne pas de positions : seules les liaisons font foi, tout passe par Anselm's Reach. */
@@ -306,26 +377,22 @@ const RT=[['solace','anselm','Voie Aquilarum','4 à 7 semaines',0,.09],['anselm'
 ['solace','hesper','','',4,.16],['hesper','tessine','','',4,.12],['tessine','cytherea','','',4,.13],['cytherea','draev','','',4,.20],['solace','draev','','',4,-.14]];
 const WORLD={solace:'214,206,190',draev:'214,112,70',hesper:'150,176,112',tessine:'128,170,196'};
 const HSEC=['Sous-secteur Cythonis','Secteur Vharnaal','Imperium Nihilus'];
-let sv=3,rift=null;
+let rift=null;
 /* cam : z zoom, f avance du centrage vers Cytherea */
-function sector(t,cam,L,al,rv){const{Rx}=L,sp=L.sp*1.06,zm=cam.z,s=ST(),yaw=sv===2?.10*Math.sin(t*.13)-.12:0,ca=Math.cos(yaw),sa=Math.sin(yaw),R=Rx*.98;
-  const at=(x,z,h=0)=>{const X=x*ca-z*sa,Z=x*sa+z*ca;return[X*R,Z*sp*R-(sv===2?h*R*.62:0),Z]};
-  const c0=SX[1],f0=at(c0.x,c0.z,c0.h),ox=cam.cx-f0[0]*cam.f*zm,oy=cam.cy-f0[1]*cam.f*zm,S=v=>[ox+v[0]*zm,oy+v[1]*zm],P={};SX.forEach(q=>P[q.k]={...q,v:at(q.x,q.z,q.h),b:at(q.x,q.z,0)});
-  if(sv===3&&rift){const w=Math.max(W*1.12,1300)*(1+(zm-1)*.10),h=w*720/1600;g.fillStyle='#0A0C0E';g.fillRect(0,0,W,H);sky();g.globalAlpha=al*.95;g.globalCompositeOperation='lighter';g.drawImage(rift,L.cx-w*.5-(zm-1)*6,L.T*.47-h*.55,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=1;
-    const ys=W<1000?L.T*.40:L.T*.62,q=g.createLinearGradient(0,ys,0,W<1000?L.T*.55:L.T+30);q.addColorStop(0,'rgba(10,12,14,0)');q.addColorStop(1,'#0A0C0E');g.fillStyle=q;g.fillRect(0,ys,W,H)}
-  if(sv===1){const RR=R*1.13*zm;g.save();g.translate(ox,oy);g.scale(1,sp);const a=t*.7;if(g.createConicGradient){const q=g.createConicGradient(a-1.1,0,0);q.addColorStop(0,'rgba(240,150,50,0)');q.addColorStop(1.1/TAU,`rgba(240,150,50,${.20*al})`);q.addColorStop(1.1/TAU+.001,'rgba(240,150,50,0)');q.addColorStop(1,'rgba(240,150,50,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,RR,0,TAU);g.fill()}
-    g.strokeStyle=`rgba(240,160,64,${.42*al})`;g.lineWidth=1.2;g.beginPath();g.arc(0,0,RR,0,TAU);for(let i=0;i<72;i++){const b=i/72*TAU,k=i%6?.012:.035;g.moveTo(Math.cos(b)*RR,Math.sin(b)*RR);g.lineTo(Math.cos(b)*RR*(1+k),Math.sin(b)*RR*(1+k))}g.stroke();g.strokeStyle=`rgba(240,160,64,${.13*al})`;for(const k of[.25,.5,.75]){g.beginPath();g.arc(0,0,RR*k,0,TAU);g.stroke()}g.restore()}
-  if(sv===2){g.lineWidth=1;for(let i=-5;i<=5;i++){const k=i/5*1.05;g.strokeStyle=`rgba(240,160,64,${(i%5?.13:.30)*al})`;g.beginPath();g.moveTo(...S(at(k,-1.05)));g.lineTo(...S(at(k,1.05)));g.moveTo(...S(at(-1.05,k)));g.lineTo(...S(at(1.05,k)));g.stroke()}}
+function sector(t,cam,L,al,rv){const{Rx}=L,sp=L.sp*1.06,zm=cam.z,s=ST(),R=Rx*.98;
+  const at=(x,z,h=0)=>{return[x*R,z*sp*R,z]};
+  const c0=SX.find(q=>q.k===sel.sys)||SX[1],f0=at(c0.x,c0.z,c0.h),ox=cam.cx-f0[0]*cam.f*zm,oy=cam.cy-f0[1]*cam.f*zm,S=v=>[ox+v[0]*zm,oy+v[1]*zm],P={};SX.forEach(q=>P[q.k]={...q,v:at(q.x,q.z,q.h),b:at(q.x,q.z,0)});
+  if(rift){const w=Math.max(W*1.12,1300)*(1+(zm-1)*.10),h=w*720/1600;if(!cam.over){g.fillStyle='#0A0C0E';g.fillRect(0,0,W,H);sky()}g.globalAlpha=al*.95;g.globalCompositeOperation='lighter';g.drawImage(rift,L.cx-w*.5-(zm-1)*6,L.T*.47-h*.55,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+    const ys=W<1000?L.T*.40:L.T*.62,q=g.createLinearGradient(0,ys,0,W<1000?L.T*.55:L.T+30);q.addColorStop(0,'rgba(10,12,14,0)');q.addColorStop(1,'#0A0C0E');g.globalAlpha=al;g.fillStyle=q;g.fillRect(0,ys,W,H);g.globalAlpha=1}
   /* routes */
-  const mids=[];RT.forEach(([a,b,n,d,st,bw],i)=>{const A=S(P[a].v),B=b?S(P[b].v):S(at(-.13,-1.12,.10)),dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,bow=sv===2?bw*.35:bw,mx=(A[0]+B[0])/2-dy*bow,my=(A[1]+B[1])/2+dx*bow,k=al*sm(.5+i*.16,1.2+i*.16,rv);if(k<.01)return;
+  const mids=[];RT.forEach(([a,b,n,d,st,bw],i)=>{const A=S(P[a].v),B=b?S(P[b].v):S(at(-.13,-1.12,.10)),dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,bow=bw,mx=(A[0]+B[0])/2-dy*bow,my=(A[1]+B[1])/2+dx*bow,k=al*sm(.5+i*.16,1.2+i*.16,rv);if(k<.01)return;
     const red=st===2||st===3,sec=st===4;g.strokeStyle=red?`rgba(255,120,84,${.75*k})`:`rgba(255,196,110,${(sec?.75:st?.6:.85)*k})`;g.lineWidth=sec?1.5:st?1.4:1.9;g.setLineDash(sec?[2,5]:st===3?[3,9]:st===2?[7,7]:st===1?[10,6]:[]);g.beginPath();g.moveTo(...A);g.quadraticCurveTo(mx,my,...B);g.stroke();g.setLineDash([]);
     const qp=u=>[(1-u)*(1-u)*A[0]+2*u*(1-u)*mx+u*u*B[0],(1-u)*(1-u)*A[1]+2*u*(1-u)*my+u*u*B[1]];
     if(!red)for(let j=0;j<(st?1:2);j++){let u=((t*(sec?.035:st?.05:.075)+j*.5+i*.23)%1);const back=(i+j)%2;if(back)u=1-u;const q=qp(u),w=qp(cl(u+(back?-.02:.02))),an=Math.atan2(w[1]-q[1],w[0]-q[0]),z=sec?3.2:4.6;g.save();g.translate(q[0],q[1]);g.rotate(an);g.fillStyle=`rgba(255,240,208,${(sec?.7:.95)*k*Math.min(1,12*u*(1-u))})`;g.beginPath();g.moveTo(z*1.5,0);g.lineTo(-z,z*.62);g.lineTo(-z*.5,0);g.lineTo(-z,-z*.62);g.closePath();g.fill();g.restore()}
     else{const q=qp(st===3?.55:.5),c=5;g.lineWidth=1.8;g.strokeStyle=`rgba(255,120,84,${k})`;g.beginPath();g.moveTo(q[0]-c,q[1]-c);g.lineTo(q[0]+c,q[1]+c);g.moveTo(q[0]+c,q[1]-c);g.lineTo(q[0]-c,q[1]+c);g.stroke()}
     if(n){const q=qp(st===3?.86:st===1?.36:a==='anselm'&&b==='tessine'?.58:.5);mids.push({x:q[0],y:q[1],n,d,red,k})}});
   /* systèmes */
-  for(const q of Object.values(P).sort((a,b)=>a.v[2]-b.v[2])){const[x,y]=S(q.v),me=q.i===1,k=al*sm(.1+q.i*.1,.7+q.i*.1,rv)*(me?1-cam.hide:1);if(k<.01)continue;
-    if(sv===2){const b=S(q.b);g.strokeStyle=`rgba(255,190,96,${.45*k})`;g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(...b);g.stroke();g.beginPath();g.ellipse(b[0],b[1],7*zm,7*sp*zm,0,0,TAU);g.stroke()}
+  for(const q of Object.values(P).sort((a,b)=>a.v[2]-b.v[2])){const[x,y]=S(q.v),me=q.i===1,k=al*sm(.1+q.i*.1,.7+q.i*.1,rv)*(q.k===c0.k?1-cam.hide:1);if(k<.01)continue;
     const u=W<640?.55:W<1000?.75:1,m=q.m*u*zm,dead=q.i===6,r=(dead?2.2:q.s*3.1)*u*Math.min(zm,4),G=r*(me?9:5.5),gc=dead?'150,150,160':'255,205,140';
     if(x<-G-m*2||x>W+G+m*2)continue;const e=g.createRadialGradient(x,y,0,x,y,G);e.addColorStop(0,`rgba(${gc},${(dead?.2:me?.42:.55)*k})`);e.addColorStop(1,`rgba(${gc},0)`);g.fillStyle=e;g.fillRect(x-G,y-G,G*2,G*2);
     if(me)continue;   // Cytherea : le vrai système, en miniature, est dessiné par-dessus
@@ -335,9 +402,9 @@ function sector(t,cam,L,al,rv){const{Rx}=L,sp=L.sp*1.06,zm=cam.z,s=ST(),yaw=sv==
     else if(q.k==='anselm'){ring(m*1.05,.5);star();for(let n=0;n<3;n++){const a=n*TAU/3+.5+t*.05,X=x+Math.cos(a)*m*1.05,Y=y+Math.sin(a)*m*1.05*e2,z=3.4*u*Math.min(zm,4);g.fillStyle='#0A0C0E';g.strokeStyle=`rgba(255,214,140,${k})`;g.lineWidth=1.2;g.beginPath();g.moveTo(X-z,Y);g.lineTo(X,Y-z);g.lineTo(X+z,Y);g.lineTo(X,Y+z);g.closePath();g.fill();g.stroke()}}
     else{ring(m,.55);ring(m*1.4,.22,[2,4]);const a=q.i*1.7+t*.12,f=Math.sin(a)<0;if(f)dot(m,a,3.1,WORLD[q.k]);star();if(!f)dot(m,a,3.1,WORLD[q.k])}}
   return{P,S,mids}}
-function sectorTags(o,t,al,L,rv){const it=SX.map(q=>{const[x,y]=o.S(o.P[q.k].v);return{x,y,r:q.i===1?L.Rx/ZS+6:q.m*1.4+6,v:q.i===1?.42:.62,ls:[q.n,q.ty,q.pop,sv===3&&q.i!==1?'':q.cl],red:q.i===6,big:q.i===1}});
-  if(W<1000){it.forEach((i,j)=>txt(i.ls[0].slice(8),cl(i.x,50,W-50),i.y-i.r*.4-5,13,i.red?ST().warn:ST().name,al*sm(.4+j*.1,.9+j*.1,rv),{al:'center',halo:1}));
-    const y0=L.T*.535,rh=(L.T-y0-14)/4,cw=W/2-14;SX.forEach((q,i)=>{const x=i<4?12:W/2+6,y=y0+(i%4)*rh,k=al*sm(.5+i*.1,.9+i*.1,rv);txt(q.n.slice(8),x+2,y+rh*.36,14.5,q.i===6?ST().warn:ST().name,k,{max:cw-10});txt(q.ty,x+2,y+rh*.62,W<640?11.8:12.5,ST().data,k,{max:cw-10,m:W>=640});txt(q.pop,x+2,y+rh*.88,W<640?11.8:12.5,ST().data,k,{max:cw-10,m:W>=640})});return}
+function sectorTags(o,t,al,L,rv){const it=SX.map(q=>{const[x,y]=o.S(o.P[q.k].v);return{id:'sys-'+q.k,x,y,r:q.i===1?L.Rx/ZS+6:q.m*1.4+6,v:q.i===1?.42:.62,ls:[q.n,q.ty,q.pop,q.i!==1?'':q.cl],red:q.i===6,big:q.i===1}});
+  if(W<1000){it.forEach(i=>hit(i.id,i.x-26,i.y-22,i.x+26,i.y+18,1));it.forEach((i,j)=>txt(i.ls[0].slice(8),cl(i.x,50,W-50),i.y-i.r*.4-5,13,i.red?ST().warn:ST().name,al*sm(.4+j*.1,.9+j*.1,rv),{al:'center',halo:1}));
+    const y0=L.T*.535,rh=(L.T-y0-14)/4,cw=W/2-14;SX.forEach((q,i)=>{const x=i<4?12:W/2+6,y=y0+(i%4)*rh;hit('sys-'+q.k,x,y,x+cw,y+rh);const k=al*sm(.5+i*.1,.9+i*.1,rv);txt(q.n.slice(8),x+2,y+rh*.36,14.5,q.i===6?ST().warn:ST().name,k,{max:cw-10});txt(q.ty,x+2,y+rh*.62,W<640?11.8:12.5,ST().data,k,{max:cw-10,m:W>=640});txt(q.pop,x+2,y+rh*.88,W<640?11.8:12.5,ST().data,k,{max:cw-10,m:W>=640})});return}
   /* noms des routes d'abord : ils occupent leur place, les étiquettes s'écartent */
   const rs=o.mids.map(m=>{g.font=`12.5px ${MF}`;const w=Math.max(g.measureText(m.n).width,g.measureText(m.d).width);return{x:cl(m.x-w/2,8,W-8-w),y:cl(m.y-29,16,L.T-60),w,h:28,m}});
   tags(it,'sec',t,rv,al,{x0:8,x1:W-8,y0:20,y1:L.T-44,sx:-99,sy:-99,sr:0,block:rs},it.map((_,i)=>i));
@@ -345,45 +412,98 @@ function sectorTags(o,t,al,L,rv){const it=SX.map(q=>{const[x,y]=o.S(o.P[q.k].v);
   {const lg=[['Route principale',[],'255,196,110',1.8],['Instable',[10,6],'255,196,110',1.3],['Secondaire',[2,5],'255,196,110',1.5],['Interdite ou coupée',[7,7],'255,120,84',1.4]];g.font=`12.5px ${MF}`;let w=0;for(const q of lg)w+=g.measureText(q[0]).width+62;let x=L.cx-w/2+10;for(const[n,d,c,z]of lg){g.strokeStyle=`rgba(${c},${al})`;g.lineWidth=z;g.setLineDash(d);g.beginPath();g.moveTo(x,L.T-27);g.lineTo(x+30,L.T-27);g.stroke();g.setLineDash([]);x+=37+txt(n,x+37,L.T-23,12.5,ST().data,al,{halo:1,m:1})+25}}
   txt(HSEC.join('   ·   '),L.cx,L.T-4,14,ST().data,al,{al:'center',halo:1,m:1})}
 
-/* ===== enchaînement : u = 0 sous-secteur, 1 système, 2 planète ===== */
-const clk={sec:0,sys:0,pri:0},ZS=11;   // heures d'arrivée sur chaque vue
-function render(u,t){const T=topOf(),c=rest(),L=layout();sky();const ts=Math.max(0,t-clk.sys)+4;
-  if(u>=2){prime(t-clk.pri+1.4,sm(0,.8,t-clk.pri));return}
-  if(u<1){const f=sm(0,.7,u),z=Math.exp(Math.log(ZS)*u),al=sm(0,.9,t-clk.sec+(u>0?9:0))*(1-sm(.62,.98,u)),cx=mix(L.cx,L.cx,f),o=sector(t,{z,f,cx,cy:L.cy,hide:sm(.3,.7,u)},L,al,u>0?99:t-clk.sec),oa=al*(1-sm(0,.09,u));
-    {const p=o.S(o.P.cytherea.v),k=Math.exp(-Math.log(ZS)*(1-u))*(W<1000?1.35-.35*u:1),dm=mix(.85,1,u)*(u>0?1:sm(.2,.9,t-clk.sec));system(ts,{z:k,f:0,cx:p[0],cy:p[1],dim:dm,prime:dm,under:u>.6?auspexUnder(L,ts,sm(.9,1,u)):null},L)}
-    if(oa>.01){sectorTags(o,t,oa,L,u>0?99:t-clk.sec);if(W>=1000)binary(t,oa)}
-    if(u>.02)veil(sm(.02,.3,u)*(1-sm(.7,1,u))*.8);return}
-  const e=u-1,r0=1.2*L.b,zz=Math.exp(Math.log(c.R/r0)*e),f=sm(0,.42,e),dim=1-sm(.62,.95,e),x=sm(.42,.68,e),oa=1-sm(0,.10,e);
+/* ===== la galaxie : repères du lore, positions indicatives (x vers l'est, y vers le sud, rayon 1) ===== */
+const GM=[['g-terra','Terra','Segmentum Solar',-.40,.12,0,"Le monde-trône de l'Empereur. La lumière de l'Astronomican, qui guide les navires, part d'ici."],
+['g-oeil','Œil de la Terreur','Tempête warp',-.46,-.52,1,"La plus grande des tempêtes warp, au nord-ouest de la galaxie. Repaire des légions renégates."],
+['g-nachmund','Passe de Nachmund','Vigilus',-.255,-.415,0,"Un passage étroit à travers la Cicatrix, gardé par Vigilus. L'un des rares liens stables avec l'Imperium Nihilus."],
+['g-cicatrix','Cicatrix Maledictum','La Grande Faille',.66,-.125,1,"La faille warp qui coupe la galaxie en deux. Au sud, l'Imperium Sanctus. Au nord, l'Imperium Nihilus, où se trouve Cythonis."],
+['g-baal','Baal','Blood Angels',.50,-.40,0,"Le monde des Blood Angels, isolé du côté Nihilus de la faille."],
+['g-maelstrom','Maelström','Tempête warp',.25,.10,1,"La deuxième grande tempête warp, dans le Segmentum Ultima."],
+['g-ultramar','Ultramar','Les Cinq Cents Mondes',.66,.50,0,"Le royaume des Ultramarines, au sud de la frange orientale. Sa capitale est Macragge."],
+['g-tau',"Empire T'au",'Frange orientale',.88,.20,0,"Un empire xenos jeune et en expansion, à la bordure est de la galaxie."],
+['g-krieg','Krieg','Segmentum Tempestus',-.12,.62,0,"Le monde natal des régiments de Krieg, dont vient la 88e."],
+['cythonis','Sous-secteur Cythonis','Imperium Nihilus',-.10,-.70,0,'']].map(([id,n,ty,x,y,red,tx])=>({id,n,ty,x,y,red,tx}));
+const SEG=[['SEGMENTUM OBSCURUS',.14,-.86],['SEGMENTUM PACIFICUS',-.78,-.05],['SOLAR',-.20,.27],['SEGMENTUM TEMPESTUS',-.30,.86],['SEGMENTUM ULTIMA',.60,.27]];
+let galim=null;const ZG=15,CY=GM[9];
+function galaxy(t,cam,L,al){const G=W<640?W*.47:W<1000?W*.40:Math.min(W*.40,L.T*.98),sy=Math.min(.60,L.T*(W<1000?.24:.455)/G),zm=cam.z,ox=cam.cx-CY.x*G*cam.f*zm,oy=cam.cy-CY.y*G*sy*cam.f*zm,S=(x,y)=>[ox+x*G*zm,oy+y*G*sy*zm],w=G*1.075*zm;
+  g.fillStyle='#0A0C0E';g.fillRect(0,0,W,H);sky();g.globalAlpha=al;g.globalCompositeOperation='lighter';if(galim)g.drawImage(galim,ox-w,oy-w*sy,w*2,w*2*sy);g.globalCompositeOperation='source-over';g.globalAlpha=1;return{S,G,sy}}
+function galaxyTags(o,t,al,L,rv){const s=ST();g.save();if('letterSpacing'in g)g.letterSpacing='3px';for(const[n,x,y]of SEG)if(W>=1000){const p=o.S(x,y);txt(n,p[0],p[1],13,'#B9C7D2',al*.55*sm(.3,1.2,rv),{al:'center',halo:1})}g.restore();
+  const it=GM.map(m=>{const[x,y]=o.S(m.x,m.y),me=m.id==='cythonis';return{id:m.id,x,y,r:me?13:8,ls:[m.n,m.ty],red:m.red,big:me}});
+  for(const i of it){const me=i.id==='cythonis',q=g.createRadialGradient(i.x,i.y,0,i.x,i.y,me?16:9),c=i.red?'255,140,150':'255,225,170';q.addColorStop(0,`rgba(${c},${al})`);q.addColorStop(.25,`rgba(${c},${.45*al})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(i.x-17,i.y-17,34,34)}
+  if(W<1000){it.forEach((i,j)=>{hit(i.id,i.x-16,i.y-16,i.x+16,i.y+16,1)});const y0=L.T*.55,rh=(L.T-y0-10)/5,cw=W/2-14;const m=it.find(i=>i.id==='cythonis');txt('Cythonis',m.x,m.y-11,13,s.name,al,{al:'center',halo:1});GM.forEach((q,i)=>{const x=i<5?12:W/2+6,y=y0+(i%5)*rh,k=al*sm(.4+i*.08,.8+i*.08,rv);hit(q.id,x,y,x+cw,y+rh);txt(q.n,x+2,y+rh*.42,14,q.red?s.warn:s.name,k,{max:cw-8});txt(q.ty,x+2,y+rh*.80,12,s.data,k,{max:cw-8,m:W>=640})});return}
+  tags(it,'gal',t,rv,al,{x0:8,x1:W-8,y0:20,y1:L.T-28,sx:L.cx,sy:L.cy,sr:o.G*.10},[9,0,1,3,2,6,7,4,5,8]);txt(['Voie lactée','M42','Imperium de l’Humanité'].join('   ·   '),L.cx,L.T-4,14,s.data,al,{al:'center',halo:1,m:1})}
+
+/* ===== enchaînement : u = 0 galaxie, 1 sous-secteur, 2 système, 3 planète ===== */
+const clk={gal:0,sec:0,sys:0,pri:0},ZS=11;let swap=null;
+function near(t){const tp=t-clk.pri+1.4,a=id=>(al,k)=>{if(id==='cytherea-prime')prime(tp,al);else other(id,Math.max(0,t-(clk.body||clk.pri))+1.4,al)},id=sel.body||sel.pl;
+  if(swap){const e=(t-swap.t)/1.1;if(e>=1)swap=null;else{const first=e<.5;HIT=[];a(first?swap.from:id)(0);g.fillStyle=`rgba(10,12,14,${first?sm(0,.5,e):1-sm(.5,1,e)})`;g.fillRect(0,0,W,H);HIT=[];return}}
+  a(id)(sm(0,.8,t-Math.max(clk.pri,clk.body||0)))}
+function secStage(v,t,L,o2){const al=o2?o2.al:sm(0,.9,t-clk.sec+(v>0?9:0))*(1-sm(.62,.98,v)),f=sm(0,.7,v),z=o2?o2.z:Math.exp(Math.log(ZS)*v),rv=o2||v>0?99:t-clk.sec,foc=sel.sys,cyt=foc==='cytherea',ts=Math.max(0,t-clk.sys)+4;
+  const o=sector(t,{z,f:o2?0:f,cx:o2?o2.cx:L.cx,cy:o2?o2.cy:L.cy,over:!!o2,hide:o2?0:cyt?sm(.3,.7,v):sm(.12,.45,v)},L,al,rv);
+  const k0=z/ZS,mini=(sy,dm)=>{const p=o.S(o.P[sy].v);if(dm>.01)system(ts,{z:k0*(W<1000&&!o2?1.35-.35*v:1),f:0,cx:p[0],cy:p[1],dim:dm,prime:dm,under:v>.6&&sy===foc?auspexUnder(L,ts,sm(.9,1,v)):null},L,SYS[sy])};
+  mini('cytherea',o2?al*.85:cyt?mix(.85,1,v)*(v>0?1:sm(.2,.9,t-clk.sec)):.85*al*(1-sm(.3,.6,v)));if(!cyt)mini(foc,sm(.15,.55,v));return{o,al,rv}}
+function render(u,t){HIT=[];const T=topOf(),c=rest(),L=layout();sky();const ts=Math.max(0,t-clk.sys)+4;
+  if(u>=3){near(t);return}
+  if(u<1){const f=sm(0,.7,u),z=Math.exp(Math.log(ZG)*u),al=1-sm(.28,.78,u),cx=L.cx,cy=mix(W<1000?T*.27:T*.485,L.cy,f),o=galaxy(t,{z,f,cx,cy},L,al*sm(0,1,t-clk.gal+(u>0?9:0)));
+    if(u>.15){const p=o.S(CY.x,CY.y);secStage(0,t,L,{al:sm(.22,.85,u),z:Math.exp(-Math.log(ZG)*(1-u)),cx:p[0],cy:p[1]})}
+    const oa=1-sm(0,.09,u);if(oa>.01){galaxyTags(o,t,oa*sm(0,.8,t-clk.gal+(u>0?9:0)),L,u>0?99:t-clk.gal);if(W>=1000)binary(t,oa)}if(u>.02)veil(sm(.02,.3,u)*(1-sm(.7,1,u))*.8);return}
+  if(u<2){const v=u-1,{o,al,rv}=secStage(v,t,L),oa=al*(1-sm(0,.09,v));if(oa>.01){sectorTags(o,t,oa,L,rv);if(W>=1000)binary(t,oa)}if(v>.02)veil(sm(.02,.3,v)*(1-sm(.7,1,v))*.8);return}
+  const SY=cur();SY.fi=Math.max(0,SY.pl.findIndex(p=>p.k===sel.pl));const e=u-2,F=SY.pl[SY.fi],pr=F.k==='cytherea-prime',R1=c.R*(F.ring?.74:1),r0=F.s*L.b,zz=Math.exp(Math.log(R1/r0)*e),f=sm(0,.42,e),dim=1-sm(.62,.95,e),x=sm(.42,.68,e),oa=1-sm(0,.10,e);
   const o=system(ts,{z:zz,f,cx:mix(L.cx,c.x,e),cy:mix(L.cy,c.y,e),dim,prime:1-sm(.58,.78,e),under:oa>.01?auspexUnder(L,ts,oa):null},L);
-  const p=o.P[1],s=o.S(p.x,p.y);if(x>0)globe(s[0],s[1],mix(p.r*zz,c.R,sm(.55,1,e)),t-clk.pri+1.4,x,e>.6);
+  const p=o.P[SY.fi],s=o.S(p.x,p.y),tp=t-clk.pri+1.4,rr=mix(p.r*zz,R1,sm(.55,1,e));if(x>0){if(pr)globe(s[0],s[1],rr,tp,x,e>.6);else bodyAt(F.k,s[0],s[1],rr,Math.max(0,tp),x)}
   if(oa>.01){const rv=e>0?99:t-clk.sys;(W<1000?phone:ausp)(o,ts,oa,L,rv);if(W>=1000)binary(t,oa)}
   veil(sm(.5,1,e))}
 
-/* ===== boucle et commandes ===== */
+/* ===== lieux : où mène chaque clic ===== */
+const NODE={'galaxie':{lv:0,n:'La galaxie',m:'Imperium de l’Humanité, M42',x:"L'Imperium, coupé en deux par la Cicatrix Maledictum. Choisis un repère, ou descends vers Cythonis."}};
+GM.forEach(m=>{if(m.id!=='cythonis')NODE[m.id]={lv:0,n:m.n,m:m.ty,x:m.tx,stay:1,par:'galaxie'}});
+NODE.cythonis={lv:1,n:DOS.cythonis.n,m:DOS.cythonis.t,x:DOS.cythonis.x,doc:'cythonis',par:'galaxie'};
+const meta=d=>[d.t,d.p&&d.p!=='Aucune'?d.p:d.p?'Aucune population':'',d.c].filter(Boolean).join(' · ');
+for(const y of Object.values(SYS)){const d=DOS[y.doc];NODE['sys-'+y.id]={lv:2,sys:y.id,n:y.nom,m:y.head.join(' · '),x:d?d.x:"Onze planètes, quatre lunes, un chantier naval et deux champs d'astéroïdes. Le moteur du sous-secteur, et le théâtre de la campagne.",doc:y.doc||'etoile',par:'cythonis'};
+  for(const p of y.pl){const q=DOS[p.k],m=p.main&&d;NODE[p.k]={lv:3,sys:y.id,pl:p.k,n:p.n,m:q?meta(q):m?meta(d):p.ty,x:q?q.x:m?d.x:y.dead?d.x:"Pas encore de fiche dans le dossier. Ce monde est généré par la carte.",doc:q?p.k:m||y.dead?y.doc:null,par:'sys-'+y.id};
+    for(const o of p.mo||[])NODE[o]={lv:3,sys:y.id,pl:p.k,body:o,n:DOS[o].n,m:meta(DOS[o]),x:DOS[o].x,doc:o,par:p.k}}}
+/* lieux documentés sans vue propre : la fiche s'ouvre, la caméra va au monde qui les porte */
+for(const[id,d]of Object.entries(DOS))if(!NODE[id]&&d.par&&!Object.values(SYS).some(y=>y.doc===id)){let a=d.par;while(a&&!NODE[a])a=DOS[a]&&DOS[a].par;const h=NODE[a||'sys-cytherea'];NODE[id]={...h,n:d.n,m:meta(d),x:d.x,doc:id,par:a||'sys-cytherea',place:1}}
+NODE.etoile&&(NODE.etoile.n="L'étoile de Cytherea");
+const kids=id=>{const o=Object.keys(NODE).filter(k=>NODE[k].par===id);return id==='galaxie'?['cythonis',...o.filter(k=>k!=='cythonis')]:o};
+/* ===== boucle, voyage, fiche ===== */
 function size(){const r=hero.getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,light?1:2);cv.width=W*D;cv.height=H*D;seed()}
 function paint(u,t){g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);g.save();render(u,t);g.restore();const q=g.createLinearGradient(0,H-60,0,H);q.addColorStop(0,'rgba(10,12,14,0)');q.addColorStop(1,'#0A0C0E');g.fillStyle=q;g.fillRect(0,H-60,W,60)}
-const NOTE={1:"L'écran d'auspex : les sept systèmes, les routes warp et leurs durées.",2:"Une carte en relief : chaque système flotte au-dessus de la grille, la vue pivote lentement.",3:"La Cicatrix Maledictum barre le ciel. Moins de texte, plus d'ambiance."};
-const now=()=>(performance.now()-t0)/1000,HOLD=[9,10];let u=0,mv=null,auto=true,last=0,slow=0,cnt=0;
-function mark(){const k=mv?mv.to:Math.round(u);document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===k))}
-function arrive(k,t){if(k===0){clk.sec=t;delete place.sec}if(k===1){clk.sys=t;delete place.sys}if(k===2)clk.pri=t}
-function travel(to,t){if(to===u&&!mv)return;if(still){u=to;mv=null;for(const k of['sec','sys','pri'])clk[k]=-20;place={};mark();paint(u,20);return}
-  if(u<=1&&to>=1){clk.sys=t+3.4}if(to===2)clk.pri=t+3.8*(to-u);mv={from:u,to,t,d:to>u?3.8*Math.max(1,(to-u)*.8):2.6*Math.max(1,(u-to)*.8)};mark()}
-function step(t){if(mv){const e=sm(0,mv.d,t-mv.t);u=mv.from+(mv.to-mv.from)*e;if(e>=1){u=mv.to;mv=null;arrive(u,t)}}
-  else if(auto&&u<2&&t-(u?clk.sys:clk.sec)>HOLD[u])travel(u+1,t)}
+const now=()=>(performance.now()-t0)/1000,HOLD=[8,9,9],KEY=['gal','sec','sys','pri'],SITE='https://lilliputien.github.io/Warhammer_Campagne/#/systeme/';
+let u=0,legs=[],mv=null,auto=true,focus='galaxie',last=0,slow=0,cnt=0;
+function arrive(k,t){clk[KEY[k]]=t;if(k<3)delete place[KEY[k]]}
+/* trajet : on remonte jusqu'au parent commun, puis on redescend */
+function plan(id){const n=NODE[id];legs=[];mv=null;let v=u;if(sel.body&&(n.lv<3||n.pl!==sel.pl||n.sys!==sel.sys))legs.push({body:null});
+  if(n.sys&&n.sys!==sel.sys){if(v>1){legs.push({to:1});v=1}legs.push({set:{sys:n.sys,pl:n.pl||SYS[n.sys].main}})}else if(n.pl&&n.pl!==sel.pl){if(v>2){legs.push({to:2});v=2}legs.push({set:{pl:n.pl}})}
+  if(v!==n.lv)legs.push({to:n.lv});if(n.lv===3&&(n.body||null)!==sel.body)legs.push({body:n.body||null});if(n.pl)world(n.pl);if(n.body)world(n.body)}
+function step(t){for(let i=0;i<6&&!mv&&!swap&&legs.length;i++){const l=legs.shift();
+    if(l.set)Object.assign(sel,l.set);
+    else if('body'in l){if(l.body===sel.body)continue;swap={from:sel.body||sel.pl,t};sel.body=l.body;clk.body=l.body?t+.5:0}
+    else{const d=Math.abs(l.to-u)*(l.to>u?3.6:2.3);if(l.to>u){if(u<=2&&l.to>=2)clk.sys=t+3.6*(2-u);if(l.to===3)clk.pri=t+d}mv={from:u,to:l.to,t,d}}}
+  if(mv){const e=sm(0,mv.d,t-mv.t);u=mv.from+(mv.to-mv.from)*e;if(e>=1){u=mv.to;mv=null;if(!legs.length||legs[0].to===undefined)arrive(u,t)}}
+  else if(auto&&!legs.length&&!swap&&u<3&&t-clk[KEY[u]]>HOLD[u])show(['cythonis','sys-cytherea','cytherea-prime'][u])}
+/* aller quelque part, ou seulement ouvrir la fiche d'un repère */
+function show(id,user){const n=NODE[id];if(!n)return;if(user)auto=false;focus=id;card();if(n.stay&&u===0){return}plan(n.stay?'galaxie':id);if(still){for(let i=0;i<20&&(legs.length||mv||swap);i++){mv=null;swap=null;const l=legs.shift();if(!l)break;if(l.set)Object.assign(sel,l.set);else if('body'in l){sel.body=l.body;clk.body=0}else u=l.to}for(const k of KEY)clk[k]=-20;clk.body=0;place={};go()}}
+function card(){const n=NODE[focus],path=[];let a=focus;while(a){path.unshift(a);a=NODE[a].par}
+  $('bc').replaceChildren(...path.flatMap((k,i)=>{const b=document.createElement(i<path.length-1?'button':'span');b.textContent=NODE[k].n;if(b.tagName==='BUTTON'){b.type='button';b.dataset.go=k}else b.setAttribute('aria-current','location');const s=document.createElement('i');s.textContent='›';s.ariaHidden=true;return i?[s,b]:[b]}));
+  $('ct').textContent=n.n;$('cm').textContent=n.m||'';$('cx').textContent=n.x||'';const l=$('cl');l.hidden=!n.doc;if(n.doc)l.href=SITE+n.doc;
+  const ks=kids(n.place?n.par:focus).filter(k=>k!==focus);$('ex').replaceChildren(...ks.map(k=>{const b=document.createElement('button');b.type='button';b.dataset.go=k;b.textContent=NODE[k].n.replace(/^Système (?!Cyth)/,'');return b}));$('exl').hidden=!ks.length}
 function loop(n){raf=0;if(still||!seen||document.hidden)return;
   if(!light||n-last>32){const t=now(),a=performance.now();step(t);paint(u,t);if(cnt<80){slow+=performance.now()-a;if(++cnt===80&&slow/80>15){light=true;size()}}last=n}raf=requestAnimationFrame(loop)}
 function go(){if(raf)cancelAnimationFrame(raf);raf=0;if(still)paint(u,20);else raf=requestAnimationFrame(loop)}
-function start(){u=0;mv=null;auto=true;t0=performance.now();place={};clk.sec=0;clk.sys=0;clk.pri=0;if(still){clk.sec=clk.sys=clk.pri=-20}mark();size();go()}
-$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sv=+b.dataset.k;$('note').textContent=NOTE[sv];document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));start()});
-$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){auto=false;travel(+b.dataset.l,still?0:now())}});
-$('re').addEventListener('click',start);$('note').textContent=NOTE[sv];
-$('still').addEventListener('change',e=>{still=e.target.checked;start()});
-const mq=matchMedia('(prefers-reduced-motion: reduce)');still=mq.matches;$('still').checked=still;mq.addEventListener('change',e=>{still=e.matches;$('still').checked=still;start()});
+function start(){sel={sys:'cytherea',pl:'cytherea-prime',body:null};u=0;legs=[];mv=null;swap=null;auto=true;t0=performance.now();place={};for(const k of KEY)clk[k]=still?-20:0;clk.body=0;focus='galaxie';card();size();go()}
+/* clic et survol sur la carte */
+const at=e=>{const r=hero.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null;for(const h of HIT)if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){const k=h.z*1e7+(h.x1-h.x0)*(h.y1-h.y0)*(h.z?1:1);if(!b||k<b.k)b={id:h.id,k}}return b&&b.id};
+const free=e=>!e.target.closest('button,a,#card');
+hero.addEventListener('pointermove',e=>{const h=free(e)&&e.pointerType!=='touch'?at(e):null;if(h!==HOV){HOV=h;hero.style.cursor=h?'pointer':'';if(still)go()}});hero.addEventListener('pointerleave',()=>{HOV=null;hero.style.cursor=''});
+hero.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){show(b.dataset.go,1);return}if(!free(e))return;const h=at(e);if(h)show(h,1)});
+$('re').addEventListener('click',start);
+const mq=matchMedia('(prefers-reduced-motion: reduce)');still=mq.matches;mq.addEventListener('change',e=>{still=e.matches;start()});
 const ro=new ResizeObserver(()=>{const r=hero.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1){size();go()}});ro.observe(hero);
 const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)go()});io.observe(hero);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
-Promise.all([image(TEX.prime),image(TEX.spr),image(TEX.rift),Promise.all(['16px "Share Tech Mono"','16px Marcellus'].map(f=>document.fonts.load(f))).catch(()=>0)]).then(([a,b,c])=>{spr=b;rift=c;try{initGL(a)}catch(e){console.error(e)}start()});
-window.__paint=(v,uu,t)=>{sv=v;cancelAnimationFrame(raf);raf=0;seen=false;place={};clk.sec=0;clk.sys=0;clk.pri=0;size();paint(uu,t)};
+Promise.all([image(TEX.prime),image(TEX.spr),image(TEX.rift),image(GALTEX),Promise.all(['16px "Share Tech Mono"','16px Marcellus'].map(f=>document.fonts.load(f))).catch(()=>0)]).then(([a,b,c,d])=>{spr=b;rift=c;galim=d;try{initGL(a)}catch(e){console.error(e)}start()});
+window.__map={show,paint:(id,uu,t)=>{cancelAnimationFrame(raf);raf=0;seen=false;const n=NODE[id];focus=id;card();sel={sys:n.sys||'cytherea',pl:n.pl||SYS[n.sys||'cytherea'].main,body:n.body||null};place={};for(const k of KEY)clk[k]=0;clk.body=0;swap=null;size();paint(uu,t)},hits:()=>HIT,state:()=>({u,focus,sel,legs:legs.length}),nodes:NODE};
 }
 </script>
 </body>
