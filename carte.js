@@ -749,8 +749,9 @@ function loop(n){raf=0;if(still||!seen||document.hidden||!hero.offsetWidth)retur
   if(!light||n-last>32){const t=now(),a=performance.now(),dt=Math.min(.05,(n-last)/1000||0);if(CAMP&&CA<1)CA=Math.min(1,CA+dt*.9);for(const k in TURN){const o=TURN[k];if(o.v&&!(TIR&&TIR.id===k)){o.a+=o.v*dt;o.v*=Math.pow(.12,dt);if(Math.abs(o.v)<.01)o.v=0}}step(t);bakeStep();paint(u,t);if(cnt<80){slow+=performance.now()-a;if(++cnt===80&&slow/80>15){light=true;size()}}last=n}raf=requestAnimationFrame(loop)}
 function go(){if(raf)cancelAnimationFrame(raf);raf=0;if(!hero.offsetWidth)return;if(still)bakeStep(1);if(still)paint(u,20);else raf=requestAnimationFrame(loop)}
 /* première visite : le voyage complet. Ensuite, on arrive directement sur le système */
+let pret=false,attente=null;const quand=f=>{if(pret)f();else attente=f};   // demandes arrivées avant la fin du chargement
 const VU='cyt-carte-vue';let vu=false;try{vu=localStorage.getItem(VU)==='1'}catch(e){}
-function debut(){if(!vu||still){start();try{localStorage.setItem(VU,'1')}catch(e){}return}start();u=2;auto=false;focus='sys-cytherea';for(const k of KEY)clk[k]=0;card();go()}
+function debut(){if(!vu&&!still){start();try{localStorage.setItem(VU,'1')}catch(e){}return}start();u=2;auto=false;focus='sys-cytherea';for(const k of KEY)clk[k]=still?-20:0;card();go()}
 function start(){VOIE=null;sel={sys:'cytherea',pl:'cytherea-prime',body:null};u=0;legs=[];mv=null;swap=null;auto=true;past=[];t0=performance.now();place={};for(const k of KEY)clk[k]=still?-20:0;clk.body=0;focus='galaxie';card();size();go()}
 /* clic et survol sur la carte */
 const at=e=>{const r=hero.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null;for(const h of HIT)if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){const k=h.z*1e7+(h.x1-h.x0)*(h.y1-h.y0)*(h.z?1:1);if(!b||k<b.k)b={id:h.id,k}}return b&&b.id};
@@ -771,11 +772,11 @@ const mq=matchMedia('(prefers-reduced-motion: reduce)');still=mq.matches;mq.addE
 const ro=new ResizeObserver(()=>{const r=hero.getBoundingClientRect();if(r.width<50)return;if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1){size();go()}});ro.observe(hero);
 const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)go()});io.observe(hero);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
-Promise.all([image(TEX.prime),image(TEX.spr),image(TEX.rift),image(TEX.gal),Promise.all(['16px "Share Tech Mono"','16px Marcellus'].map(f=>document.fonts.load(f))).catch(()=>0)]).then(([a,b,c,d])=>{spr=b;rift=c;galim=d;try{initGL(a)}catch(e){console.error(e)}temps();debut()});
+Promise.all([image(TEX.prime),image(TEX.spr),image(TEX.rift),image(TEX.gal),Promise.all(['16px "Share Tech Mono"','16px Marcellus'].map(f=>document.fonts.load(f))).catch(()=>0)]).then(([a,b,c,d])=>{spr=b;rift=c;galim=d;try{initGL(a)}catch(e){console.error(e)}temps();debut();pret=true;const f=attente;attente=null;if(f)f()});
 /* appelé par « Voir sur la carte » dans les fiches */
 const SYSDOC={};for(const y of Object.values(SYS))if(y.doc)SYSDOC[y.doc]='sys-'+y.id;
-return{voir:id=>show(SYSDOC[id]||(NODE[id]?id:'sys-cytherea'),1),
+return{voir:id=>quand(()=>show(SYSDOC[id]||(NODE[id]?id:'sys-cytherea'),1)),guerre:id=>quand(()=>{const m=MOM.filter(q=>!q.clos).pop();if(!m)return;moment(m.id);if(id&&NODE[id])show(id,1)}),
   test:{show,back,moment,turn:TURN,mom:MOM,hits:()=>HIT,state:()=>({u,focus,sel,legs:legs.length}),nodes:NODE,paint:(id,uu,t)=>{cancelAnimationFrame(raf);raf=0;seen=false;const n=NODE[id];focus=id;card();sel={sys:n.sys||'cytherea',pl:n.pl||SYS[n.sys||'cytherea'].main,body:n.body||null};place={};CA=1;for(const k of KEY)clk[k]=0;clk.body=0;swap=null;size();world(sel.body||sel.pl);bakeStep(1);paint(uu,t)}}};
 }
-return{mount:h=>C||(C=monter(h)),voir:id=>C&&C.voir(id),get test(){return C&&C.test}};
+return{mount:h=>C||(C=monter(h)),voir:id=>C&&C.voir(id),guerre:id=>C&&C.guerre(id),get test(){return C&&C.test}};
 })();

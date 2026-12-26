@@ -1339,6 +1339,8 @@ document.addEventListener('click',e=>{
   if(tb){ e.preventDefault(); const row=tb.closest('.hrow.track'); if(row) adjustEntry(row, tb.classList.contains('plus')?1:-1); return; }
   const vc=e.target.closest('[data-carte]');
   if(vc){ e.preventDefault(); navigate('/systeme'); loadCarte().then(C=>C.voir(vc.getAttribute('data-carte'))).catch(()=>{}); return; }
+  const ca=e.target.closest('[data-campagne]');   // accueil : ouvre la carte sur l'acte en cours
+  if(ca){ e.preventDefault(); navigate('/systeme'); loadCarte().then(C=>C.guerre(ca.getAttribute('data-campagne'))).catch(()=>{}); return; }
   const j=e.target.closest('[data-jump]');
   if(j){e.preventDefault();const t=document.getElementById(j.getAttribute('data-jump'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return;}
   const t=e.target.closest('[data-go]');if(!t)return;
