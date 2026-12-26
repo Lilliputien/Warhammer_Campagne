@@ -16,3 +16,4 @@ make('tessine','vorn-tessine','Système Vorn Tessine','Vorn Tessine',33.2,1.2,[[
 make('anselm','anselms-reach',"Système Anselm's Reach",'Anselm',47.9,.9,[['roche',.7],['station',1.1,'*'],['poussiere',.8],['glace',.85]],{main:'Anselm Waystation',ty:'Station-relais',gates:[3.9,5.5,1.2],head:['Nœud de transit','~800 M','Trois seuils Mandeville']});
 make('kelmoradh','kelmoradh','Système Kelmoradh','Kelmoradh',58.3,.4,[['mort',.8],['mort',1.05,'*'],['mort',.9]],{main:'Kelmoradh II',ty:'Monde mort',dead:true,head:['Perdita','Silence depuis 60 ans','Interdit de navigation']});
 let BACK=null,sel={sys:'cytherea',pl:'cytherea-prime',body:null},HIT=[],HOV=null;const cur=()=>SYS[sel.sys];
+for(const k of Object.keys(OBJ))BODY[k]={kind:'station'};

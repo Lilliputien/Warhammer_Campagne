@@ -25,19 +25,23 @@ void main(){float r=length(v);if(r>1.22)discard;vec3 l=normalize(L);float side=d
  c=1.-exp(-c*1.35);float a=smoothstep(1.,1.-px*1.6,r);gl_FragColor=vec4(mix(hc*halo*.6,c,a),mix(halo*.6,1.,a));}`;
 const VM=`attribute vec3 p,n;attribute vec3 k;uniform mat3 B;uniform vec3 C;uniform float S;varying vec3 P,N,K;void main(){P=C+B*p*S;N=B*n;K=k;gl_Position=vec4(P.xy/${M.toFixed(3)},-P.z*.3,1.);}`;
 /* K : u, v (longueurs), matière 0 pierre · 1 métal · 2 forge · 3 tuyères */
-const FM=`precision highp float;varying vec3 P,N,K;uniform float haze,free;
+const FM=`precision highp float;varying vec3 P,N,K;uniform float haze,free,hk,gd,rk,pn;uniform vec3 ton,win,hz;uniform mat3 B;
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float cre(vec3 q){vec3 b=floor(q);float c=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)for(int m=-1;m<2;m++){vec3 o=b+vec3(float(i),float(j),float(m));float u=h3(o+.5),R=.18+.36*u*u,d=distance(q,o+vec3(h3(o+3.1),h3(o+7.7),h3(o+5.3)))/R;if(u>.3&&d<1.6)c+=R*(min(d*d-1.,0.)*.8+.35*exp(-(d-1.)*(d-1.)*20.));}return c;}
+float roc(vec3 p){return n3(p*3.1)*.30+n3(p*7.3)*.17+n3(p*16.)*.09+n3(p*37.)*.045+cre(p*2.4)*.34+cre(p*6.1)*.13;}
 float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.54);}
 void main(){float r2=dot(P.xy,P.xy);if(free<.5&&r2<1.&&P.z<sqrt(1.-r2))discard;
  vec3 l=normalize(vec3(-.80,.50,.30)),n=normalize(N);float b=dot(P,l),alt=length(P)-1.;
  float lit=smoothstep(-.05,.10,b+max(alt,0.)*.9);if(free>.5)lit=1.;else if(haze<.5)lit=(b<0.)?smoothstep(.96,1.06,dot(P,P)-b*b):1.;
- float d=max(dot(n,l),0.)*lit;vec3 base=K.z<.5?vec3(.40,.335,.26):vec3(.31,.275,.25);
- vec2 g=vec2(K.x,K.y)/.0105,c=floor(g),f=fract(g);
- vec3 o=base*(d*2.7+.05+.11*max(n.z,0.)+.13*(1.-lit)*max(dot(n,vec3(.25,.35,.9)),0.))+vec3(.085,.052,.022)*(1.-lit)*exp(-max(alt,0.)*7.);o*=.78+.22*step(.16,f.y);
- float w=step(.66,h(c+3.))*step(.22,f.x)*step(f.x,.80)*step(.26,f.y)*step(f.y,.82);
- o+=vec3(1.,.66,.30)*w*(1.25-.95*clamp(d*1.6,0.,1.))*(.45+.8*h(c+9.));
- o+=vec3(1.,.74,.42)*pow(1.-abs(n.z),3.)*lit*.20*step(0.,dot(n,l)+.3);
- if(K.z>2.5)o=vec3(.75,.90,1.)*1.7;else if(K.z>1.5)o=vec3(1.,.47,.14)*(1.2+.8*h(c));
- float s=haze*exp(-max(alt,0.)*34.)*.8;o=mix(o,vec3(.66,.49,.28)*(.07+.95*smoothstep(-.1,.9,b)),s);
+ float d=max(dot(n,l),0.)*lit,al=1.;if(rk>.5){vec3 lo=l*B;float r0=roc(K*1.6+3.);d=clamp(dot(n,l)+(r0-roc(K*1.6+3.+lo*.05))*2.6,0.,1.)*smoothstep(-.12,.10,dot(n,l));al=.62+1.1*r0;}else if(pn>0.&&K.z<1.5){vec2 q=K.xy/pn,c1=floor(q),f1=fract(q),c2=floor(q*vec2(3.,2.)+h(c1)*7.);al=(.66+.44*h(c1))*(.86+.24*h(c2))*(1.-.42*(1.-step(.05,f1.x)*step(.07,f1.y)));if(free>.5)al*=.62+.38*smoothstep(-.6,.7,n.y);else al=.35+.72*al;d+=.30*pow(max(dot(reflect(-l,n),vec3(0.,0.,1.)),0.),10.)*lit*h(c2);}vec3 base=(rk>.5||K.z<.5)?ton:mix(vec3(.31,.275,.25),ton,.5*step(gd,.01));
+ vec2 g=vec2(K.x,K.y)/gd,c=floor(g),f=fract(g);
+ base*=al;vec3 o=base*(d*2.7+.05+.11*max(n.z,0.)+.13*(1.-lit)*max(dot(n,vec3(.25,.35,.9)),0.))+vec3(.085,.079,.073)*win*(1.-lit)*exp(-max(alt,0.)*7.);if(rk<.5)o*=.78+.22*step(.16,f.y);
+ float w=(1.-rk)*step(.66,h(c+3.))*step(.22,f.x)*step(f.x,.80)*step(.26,f.y)*step(f.y,.82);
+ o+=win*w*(1.25-.95*clamp(d*1.6,0.,1.))*(.45+.8*h(c+9.));
+ o+=ton*vec3(2.5,2.21,1.615)*pow(1.-abs(n.z),3.)*lit*.20*step(0.,dot(n,l)+.3);
+ if(rk>.5)o+=0.;else if(K.z>2.5)o=vec3(.75,.90,1.)*1.7;else if(K.z>1.5)o=vec3(1.,.47,.14)*(1.2+.8*h(c));
+ float s=haze*hk*exp(-max(alt,0.)*34.)*.8;o=mix(o,hz*(.07+.95*smoothstep(-.1,.9,b)),s);
  o=1.-exp(-o*1.35);gl_FragColor=vec4(o,1.);}`;
 /* --- petit modeleur : tout est fait de fûts facettés --- */
 const V3={a:(p,q,s=1)=>[p[0]+q[0]*s,p[1]+q[1]*s,p[2]+q[2]*s],x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],u:v=>{const l=Math.hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]}};
@@ -74,8 +78,8 @@ function initGL(im){const x=glc.getContext('webgl',{premultipliedAlpha:true,alph
   const quad=buf(new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]));const tP=x.createTexture();x.bindTexture(x.TEXTURE_2D,tP);x.texImage2D(x.TEXTURE_2D,0,x.RGB,x.RGB,x.UNSIGNED_BYTE,im);
   x.texParameteri(x.TEXTURE_2D,x.TEXTURE_WRAP_S,x.REPEAT);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_WRAP_T,x.CLAMP_TO_EDGE);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_MIN_FILTER,x.LINEAR);
   const ua=n=>x.getUniformLocation(A,n),ub=n=>x.getUniformLocation(B,n);x.useProgram(A);x.uniform3fv(ua('well'),TEX.well);
-  GL={x,A,B,quad,hives:buf(meshHives()),voidh:buf(meshVoid()),ship:buf(meshShip()),rot:ua('rot'),pulse:ua('pulse'),px:ua('px'),uB:ub('B'),uC:ub('C'),uS:ub('S'),uH:ub('haze'),uF:ub('free'),aa:x.getAttribLocation(A,'a'),ap:x.getAttribLocation(B,'p'),an:x.getAttribLocation(B,'n'),ak:x.getAttribLocation(B,'k'),tP};
-  const G=GL.G=prog(VS,FSG);GL.ga=x.getAttribLocation(G,'a');GL.gu={};for(const n of['mode','rot','px','emis','mic','atm','T','E'])GL.gu[n]=x.getUniformLocation(G,n)}
+  GL={x,A,B,quad,hives:buf(meshHives()),voidh:buf(meshVoid()),ship:buf(meshShip()),rot:ua('rot'),pulse:ua('pulse'),px:ua('px'),uB:ub('B'),uC:ub('C'),uS:ub('S'),uH:ub('haze'),uF:ub('free'),uT:ub('ton'),uW:ub('win'),uZ:ub('hz'),uK:ub('hk'),uG:ub('gd'),uR:ub('rk'),uP:ub('pn'),aa:x.getAttribLocation(A,'a'),ap:x.getAttribLocation(B,'p'),an:x.getAttribLocation(B,'n'),ak:x.getAttribLocation(B,'k'),tP};
+  const G=GL.G=prog(VS,FSG);GL.ga=x.getAttribLocation(G,'a');GL.gu={};for(const n of['mode','rot','px','emis','mic','atm','T','E','st'])GL.gu[n]=x.getUniformLocation(G,n)}
 /* matrices en colonnes ; toView : repère planète -> écran */
 const mul=(a,b)=>{const o=[];for(let c=0;c<3;c++)for(let r=0;r<3;r++)o.push(a[r]*b[c*3]+a[3+r]*b[c*3+1]+a[6+r]*b[c*3+2]);return o},rY=a=>[Math.cos(a),0,-Math.sin(a),0,1,0,Math.sin(a),0,Math.cos(a)],rX=a=>[1,0,0,0,Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a)],rZ=a=>[Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a),0,0,0,1],app=(m,v)=>[0,1,2].map(r=>m[r]*v[0]+m[3+r]*v[1]+m[6+r]*v[2]);
 const toView=t=>mul(rZ(TILT),rY(-spin(t)));
@@ -83,7 +87,7 @@ const spin=t=>-.42+t*.05,beat=t=>.55+.45*Math.pow(.5+.5*Math.sin(t*TAU/6),2);
 /* orbites autour de la planète, en rayons planétaires */
 const orb=(m,rad,inc,roll)=>{const v=[Math.cos(m)*rad,0,Math.sin(m)*rad];return app(mul(rZ(roll),rX(inc)),v)};
 const wide=()=>W>=640,voidAt=t=>orb(.62-t*.03,wide()?1.66:1.22,.30,.10),shipAt=(t,i)=>orb(2.45-t*.05+i*.125,(wide()?1.46:1.2)+i*.04,.36,-.18+i*.012),moonAt=t=>orb(3.75-t*.022,wide()?1.78:1.28,.42,.16);
-function meshOn(){const{x}=GL;x.useProgram(GL.B);x.enable(x.DEPTH_TEST);for(const a of[GL.ap,GL.an,GL.ak])x.enableVertexAttribArray(a)}
+function meshOn(){const{x}=GL;x.useProgram(GL.B);x.uniform3f(GL.uT,.40,.335,.26);x.uniform3f(GL.uW,1,.66,.30);x.uniform3f(GL.uZ,.66,.49,.28);x.uniform1f(GL.uK,1);x.uniform1f(GL.uG,.0105);x.uniform1f(GL.uR,0);x.uniform1f(GL.uP,0);x.enable(x.DEPTH_TEST);for(const a of[GL.ap,GL.an,GL.ak])x.enableVertexAttribArray(a)}
 function drawMesh(m,B,C,S,h,free){const{x}=GL;x.bindBuffer(x.ARRAY_BUFFER,m.b);x.vertexAttribPointer(GL.ap,3,x.FLOAT,false,36,0);x.vertexAttribPointer(GL.an,3,x.FLOAT,false,36,12);x.vertexAttribPointer(GL.ak,3,x.FLOAT,false,36,24);x.uniformMatrix3fv(GL.uB,false,B);x.uniform3fv(GL.uC,C);x.uniform1f(GL.uS,S);x.uniform1f(GL.uH,h);x.uniform1f(GL.uF,free?1:0);x.drawArrays(x.TRIANGLES,0,m.n)}
 function globe(cx,cy,R,t,al,orbiters){if(!GL){sprite('cytherea-prime',cx,cy,R,-2.4,al);return}
   const s=Math.round(Math.min(1700,R*2*M*D)),{x}=GL;if(glc.width!==s)glc.width=glc.height=s;
@@ -91,5 +95,5 @@ function globe(cx,cy,R,t,al,orbiters){if(!GL){sprite('cytherea-prime',cx,cy,R,-2
   x.useProgram(GL.A);x.bindBuffer(x.ARRAY_BUFFER,GL.quad.b);x.enableVertexAttribArray(GL.aa);x.vertexAttribPointer(GL.aa,2,x.FLOAT,false,0,0);x.uniform1f(GL.rot,-spin(t));x.uniform1f(GL.pulse,beat(t));x.uniform1f(GL.px,2*M/s);x.drawArrays(x.TRIANGLES,0,6);
   meshOn();
   drawMesh(GL.hives,toView(t),[0,0,0],1,1);
-  if(orbiters){drawMesh(GL.voidh,mul(mul(rZ(.10),rX(.38)),rY(2.75+t*.02)),voidAt(t),1.22,0);for(let i=0;i<3;i++){const a=shipAt(t,i),b=shipAt(t+.5,i);drawMesh(GL.ship,mul(rZ(Math.atan2(b[1]-a[1],b[0]-a[0])),rX(.4)),a,1.9,0)}}
+  if(orbiters){drawMesh(GL.voidh,mul(mul(rZ(.10),rX(.38)),rY(2.75+t*.02)),voidAt(t),1.22,0);for(let i=0;i<3;i++){const a=shipAt(t,i),b=shipAt(t+.5,i);drawMesh(mesh(...FR),mul(rZ(Math.atan2(b[1]-a[1],b[0]-a[0])),rX(.4)),a,.20,0)}}
   g.globalAlpha=al;g.drawImage(glc,cx-R*M,cy-R*M,R*2*M,R*2*M);g.globalAlpha=1}

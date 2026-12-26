@@ -475,7 +475,7 @@ const SYSTEME = {
      ],
      "lore": [
       "Trois mille mètres de roche creusée sur toute sa hauteur. La voie d'escaliers qui monte au sommet compte quarante jours de marche, sans abri, sans ravitaillement organisé, sous un climat qui se dégrade avec l'altitude. L'Ecclesiarchie ne compte pas les morts, elle compte les arrivées.",
-      "Au sommet, une nef ouverte aux vents, et le siège du Cardinal d'Ossiana, plus haute autorité religieuse de tout le sous-secteur Cythonis. Le Cardinal réside ici et non à Vharn Solace, ce qui signifie que le pouvoir spirituel du sous-secteur siège à quatre systèmes de son pouvoir temporel. Cette anomalie dure depuis huit cents ans et personne n'a intérêt à la corriger."
+      "Au sommet, une nef ouverte aux vents, et le siège du Cardinal d'Ossiana, plus haute autorité religieuse de tout le sous-secteur Cythonis. Le Cardinal réside ici et non à Vharn Solace, ce qui signifie que le pouvoir spirituel du sous-secteur siège à deux translations warp de son pouvoir temporel. Cette anomalie dure depuis huit cents ans et personne n'a intérêt à la corriger."
      ],
      "enfants": []
     },
@@ -820,7 +820,7 @@ const SYSTEME = {
   [
    "Escadre de Picket Cytherea",
    "Voidhold",
-   "3 frégates Cobra, 2 destroyers, 1 transport"
+   "3 frégates Sword, 2 destroyers Cobra, 1 transport"
   ],
   [
    "Garnison d'Ashkar",

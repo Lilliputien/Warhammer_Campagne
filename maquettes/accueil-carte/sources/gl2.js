@@ -1,7 +1,7 @@
 /* ===== autres mondes : texture tirée du dossier (mode 0) ou surface générée puis cuite en texture (mode 1) ===== */
 const NZ=`float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-const FSG=`precision highp float;varying vec2 v;uniform sampler2D T,E;uniform float mode,rot,px,emis,mic;uniform vec3 atm;
+const FSG=`precision highp float;varying vec2 v;uniform sampler2D T,E;uniform float mode,rot,px,emis,mic;uniform vec3 atm;uniform vec4 st[4];
 const vec3 L=vec3(-.80,.50,.30);
 vec3 obj(vec3 n){float c=cos(.24),s=sin(.24);n=vec3(c*n.x+s*n.y,-s*n.x+c*n.y,n.z);float a=cos(rot),b=sin(rot);return vec3(a*n.x-b*n.z,n.y,b*n.x+a*n.z);}
 vec2 uv(vec3 q){return vec2(atan(q.x,q.z)/6.2831853+.5,.5-asin(clamp(q.y,-1.,1.))/3.14159265);}
@@ -17,7 +17,8 @@ void main(){float r=length(v);if(r>1.22)discard;vec3 l=normalize(L);float side=d
  else{vec4 e=texture2D(E,uv(q));vec3 ea=normalize(vec3(q.z,0.,-q.x)+1e-5),no=cross(q,ea);vec2 d=e.rg*2.-1.;sea=t.a;cl=e.a;
   nl=dot(normalize(q+(ea*d.x+no*d.y)*1.1),lo)+mi*(1.-sea)*(1.-cl);a=t.rgb*t.rgb;
   float sh=texture2D(E,uv(normalize(q+lo*.014))).a;a*=1.-.45*sh*(1.-cl);em=(emis>0.?vec3(1.,.38,.11):vec3(1.,.70,.36))*e.b*1.7;}
- float day=smoothstep(-.10,1.,nl);vec3 c=a*day*2.3+em*(1.-smoothstep(.05,.55,day)*(emis>.9||mode<.5?.55:.96));
+ float oc=0.;for(int i=0;i<4;i++){float R=st[i].w;if(R<=0.)continue;vec3 D=st[i].xyz,d=q-D;float dl=dot(d,d);if(dl>R*R*22.)continue;vec3 lt=lo-D*dot(lo,D);float ln=max(length(lt),.001);vec3 U=-lt/ln;float xx=dot(d,U),yy=length(d-U*xx-D*dot(d,D)),le=R*(1.1+1.3*ln/max(dot(lo,D),.22));oc=max(oc,.62*exp(-dl/(R*R*1.1)));oc=max(oc,.72*smoothstep(R*.85,R*.25,yy)*smoothstep(-R*.6,R*.2,xx)*smoothstep(le,le*.35,xx)*smoothstep(-.05,.2,dot(lo,D)));}
+ a*=1.-oc;float day=smoothstep(-.10,1.,nl);vec3 c=a*day*2.3+em*(1.-smoothstep(.05,.55,day)*(emis>.9||mode<.5?.55:.96));
  float sp=max(dot(n,normalize(l+vec3(0.,0.,1.))),0.);c+=vec3(1.,.93,.82)*pow(sp,40.)*.5*sea*(1.-cl);
  c=mix(c,vec3(.80,.77,.72)*smoothstep(-.10,1.,dot(n,l)+(cl-.5)*.12)*1.25,cl*.85);
  float f=pow(1.-z,3.);c+=hc*f*smoothstep(-.3,.9,dot(n,l))*.95;c+=vec3(.12,.12,.13)*f*.3;
@@ -76,13 +77,14 @@ function meshHub(){const o=[],r=rnd(31),t=(a,b,q,w,n,m,p)=>tube(o,a,b,q,w,n,m,p)
   for(let k=0;k<3;k++){const a=k/3*TAU+.5;t(P(a,R,0),P(a,.31,0),.010,.004,6,1);t(P(a,.31,-.03),P(a,.31,.045),.006,.002,5,1);t(P(a,.31,.045),P(a,.31,.053),.005,.005,6,2)}return new Float32Array(o)}
 function prog2(a,b){const x=GL.x,p=x.createProgram();for(const[ty,s]of[[x.VERTEX_SHADER,a],[x.FRAGMENT_SHADER,b]]){const o=x.createShader(ty);x.shaderSource(o,s);x.compileShader(o);if(!x.getShaderParameter(o,x.COMPILE_STATUS))throw Error(x.getShaderInfoLog(o));x.attachShader(p,o)}x.linkProgram(p);return p}
 /* dessine un monde dans glc ; renvoie faux s'il n'est pas prêt */
-function drawWorld(id,s,ph){if(!GL)return false;const x=GL.x,b=BODY[id]||{},sta=b.kind==='station';if(!sta&&!b.kind&&!WT[id]){world(id);return false}
+function drawWorld(id,s,ph,bare,t=0){if(!GL)return false;const x=GL.x,b=BODY[id]||{},sta=b.kind==='station';if(!sta&&!b.kind&&!WT[id]){world(id);return false}
   let B=null;if(b.kind&&!sta){B=WB[id]=WB[id]||{};if(!B.lo){B.lo=slot(512);bake(B.lo,id,0,256)}}
   if(glc.width!==s)glc.width=glc.height=s;x.viewport(0,0,s,s);x.clearColor(0,0,0,0);x.clear(x.COLOR_BUFFER_BIT|x.DEPTH_BUFFER_BIT);
+  if(sta&&OBJ[id]){drawScene(id,t);return true}
   if(sta){if(!GL.hub){const d=meshHub(),f=x.createBuffer();x.bindBuffer(x.ARRAY_BUFFER,f);x.bufferData(x.ARRAY_BUFFER,d,x.STATIC_DRAW);GL.hub={b:f,n:d.length/9}}meshOn();drawMesh(GL.hub,mul(rX(.46),rY(ph*1.2+.5)),[0,-.02,0],3.5,0,1);return true}
   const u=GL.gu;x.disable(x.DEPTH_TEST);x.useProgram(GL.G);x.bindBuffer(x.ARRAY_BUFFER,GL.quad.b);x.enableVertexAttribArray(GL.ga);x.vertexAttribPointer(GL.ga,2,x.FLOAT,false,0,0);
   const K=KIND[b.kind],X=TXB[id];x.uniform1i(u.T,0);x.uniform1i(u.E,1);x.uniform1f(u.mode,K?1:0);x.uniform1f(u.rot,-ph);x.uniform1f(u.px,2*M/s);x.uniform3fv(u.atm,K?K[4]:X[0]);x.uniform1f(u.emis,K?K[5]:X[1]);x.uniform1f(u.mic,K?(K[3][3]?0:.07):X[2]);
   if(K){const q=B.hi||B.lo;x.activeTexture(x.TEXTURE1);x.bindTexture(x.TEXTURE_2D,q.e);x.activeTexture(x.TEXTURE0);x.bindTexture(x.TEXTURE_2D,q.a)}else x.bindTexture(x.TEXTURE_2D,WT[id]);
-  x.drawArrays(x.TRIANGLES,0,6);x.bindTexture(x.TEXTURE_2D,GL.tP);return true}
+  x.uniform4fv(u.st,bare?new Float32Array(16):sitesOf(id));x.drawArrays(x.TRIANGLES,0,6);x.bindTexture(x.TEXTURE_2D,GL.tP);if(!bare)structures(id,ph,t);return true}
 /* vignettes des mondes sans portrait dans la planche */
-const SPC={};function thumb(id){if(SPC[id])return SPC[id];const s=420;if(!drawWorld(id,s,BODY[id]&&BODY[id].kind==='station'?.4:-.2))return null;const c=document.createElement('canvas'),q=s/M,st=BODY[id]&&BODY[id].kind==='station',w=st?s:q;c.width=c.height=200;c.getContext('2d').drawImage(glc,(s-w)/2,(s-w)/2,w,w,0,0,200,200);return SPC[id]=c}
+const SPC={};function thumb(id){if(SPC[id])return SPC[id];const s=420;if(!drawWorld(id,s,BODY[id]&&BODY[id].kind==='station'?.4:-.2,1))return null;const c=document.createElement('canvas'),q=s/M,st=BODY[id]&&BODY[id].kind==='station',w=st?s:q;c.width=c.height=200;c.getContext('2d').drawImage(glc,(s-w)/2,(s-w)/2,w,w,0,0,200,200);return SPC[id]=c}
