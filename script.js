@@ -475,7 +475,8 @@ const CHRONO_PARTS={
   "1":[
     { id:"a1p1", label:"Partie 1", titre:"Saignée", date:"M42.018.036", lieu:"faille-echo", camps:["Le Treizième Cantique","La 88e de Krieg"], vainqueur:"Le Treizième Cantique", etat:"jouee" },
     { id:"a1p2", label:"Partie 2", titre:"Reconnaissance en force", date:"M42.018.039", lieu:"ruche-sepulcre", camps:["Les Éveillés","La Garde Cytheréenne"], vainqueur:"Match nul", etat:"jouee" },
-    { id:"a1p3", label:"Partie 3", titre:"Tête de pont", date:"M42.018.041", lieu:"plaine-de-verre", camps:["Le Chœur Rouge","La 88e de Krieg"], vainqueur:"Le Chœur Rouge", etat:"jouee" },
+    { id:"a1p3", label:"Partie 3", titre:"Tête de pont", date:"M42.018.041", lieu:"plaine-de-verre", camps:["Le Chœur Rouge","La 88e de Krieg"], vainqueur:"Le Chœur Rouge", etat:"jouee",
+      resume:"La Plaine de Verre est tombée aux mains du Chœur Rouge ; la 88e de Krieg s'y est saignée pour rien." },
     { id:"a1p4", label:"Partie 4", etat:"a-venir" },
   ],
 };
@@ -1338,6 +1339,8 @@ document.addEventListener('click',e=>{
   if(tb){ e.preventDefault(); const row=tb.closest('.hrow.track'); if(row) adjustEntry(row, tb.classList.contains('plus')?1:-1); return; }
   const vc=e.target.closest('[data-carte]');
   if(vc){ e.preventDefault(); navigate('/systeme'); loadCarte().then(C=>C.voir(vc.getAttribute('data-carte'))).catch(()=>{}); return; }
+  const ca=e.target.closest('[data-campagne]');   // accueil : ouvre la carte sur l'acte en cours
+  if(ca){ e.preventDefault(); navigate('/systeme'); loadCarte().then(C=>C.guerre(ca.getAttribute('data-campagne'))).catch(()=>{}); return; }
   const j=e.target.closest('[data-jump]');
   if(j){e.preventDefault();const t=document.getElementById(j.getAttribute('data-jump'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return;}
   const t=e.target.closest('[data-go]');if(!t)return;

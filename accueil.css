@@ -1,0 +1,69 @@
+/* ============================================================
+   CYTHEREA — PAGE D'ACCUEIL (voir accueil.js)
+   ============================================================ */
+#v-accueil{--plein:calc(50% - 50vw)}
+.ouv{position:relative; width:100vw; margin-left:var(--plein); height:min(calc(100svh - 64px),900px); min-height:560px; display:flex; align-items:flex-end; overflow:hidden; background:var(--ink)}
+.ouv::before{content:""; position:absolute; inset:0; background:linear-gradient(rgba(10,12,14,.45),rgba(10,12,14,.35) 45%,var(--ink) 96%),url("systeme/plaine-de-verre.webp") 40% 50%/auto 112%}
+.ouv canvas{position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity 1.2s}
+.ouv.prete canvas{opacity:1}
+.ouv-in{position:relative; width:100%; max-width:var(--maxw); margin:0 auto; padding:0 22px 58px}
+.ouv h1{font-size:clamp(3rem,12.4vw,9rem); line-height:.95; letter-spacing:.07em; margin-left:-.04em; color:var(--bone)}
+.ouv-sub{margin-top:10px; font-style:italic; font-size:clamp(1.3rem,2.6vw,1.8rem); color:var(--accent-bright)}
+.ouv .ouv-lede{max-width:600px; margin-top:18px; color:var(--bone-soft); text-align:left}
+.ouv-act{display:flex; flex-wrap:wrap; gap:12px; margin-top:26px}
+.ouv-b,.front-l{min-height:48px; padding:11px 22px; border:1px solid var(--accent); background:rgba(10,12,14,.6); color:var(--bone); font:1rem var(--display); cursor:pointer}
+.ouv-b:hover{border-color:var(--accent-bright); color:var(--accent-bright)}
+.ouv-b.plein{background:var(--accent); color:var(--ink)}
+.ouv-b.plein:hover{background:var(--accent-bright)}
+.ouv :focus-visible,.front :focus-visible{outline:2px solid var(--accent-bright); outline-offset:3px}
+
+.front{padding:26px 0 10px}
+.front-g{display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line-strong)}
+.front-c{display:flex; flex-direction:column; padding:24px 24px 26px; background:var(--ink2); border-left:1px solid var(--line-strong)}
+.front-c:first-child{border-left:0}
+.front-eb{font:.95rem var(--display); color:var(--accent)}
+.front-c h3{margin:4px 0 0; font:400 1.62rem/1.2 var(--display); color:var(--bone)}
+.front-c p{margin:12px 0 20px; font-size:1rem; line-height:1.55; color:var(--bone-soft); text-align:left; hyphens:manual}
+.front-l{margin-top:auto; align-self:flex-start; min-height:44px; padding:9px 16px; background:none; border-color:var(--accent-deep); font-size:.95rem}
+.front-l:hover{border-color:var(--accent)}
+.front-f{display:grid; grid-template-columns:repeat(5,1fr); gap:1px; margin:1px 0 0; padding:0; list-style:none}
+.front-f li{background:none}
+.front-f a{display:block; height:100%; padding:13px 14px 14px; background:var(--panel); border-top:3px solid var(--accent); color:var(--bone); font:1.02rem/1.3 var(--display); text-decoration:none; cursor:pointer}
+.front-f a:hover{background:var(--ink2)}
+.front-f span{display:block; margin-top:3px; font-size:.88rem; color:var(--accent)}
+
+.recit{display:grid; grid-template-columns:minmax(0,1fr); padding:44px 0 30px; scroll-margin-top:70px}
+.recit-vue{display:none}
+.recit .lore{max-width:680px}
+.recit .rule{margin:52px 0 44px}
+.rv{margin:0; position:relative}
+.rv img{display:block; width:100%; height:100%; object-fit:cover}
+.rv figcaption{color:var(--bone-soft); font:.95rem var(--display)}
+.rv.dedans{clear:both; margin:26px 0 22px}
+.rv.dedans img{height:auto; aspect-ratio:2; }
+.rv.dedans figcaption{margin-top:8px; color:var(--bone-dim)}
+@media (min-width:1000px){
+  .recit{--large:min(1320px,100vw - 60px); width:var(--large); margin-left:calc(50% - var(--large)/2); grid-template-columns:minmax(0,1fr) minmax(0,560px); gap:0 64px; align-items:start}
+  .recit-vue{display:block; grid-column:1; grid-row:1; position:sticky; top:86px; height:calc(100svh - 116px); max-height:860px; margin:0; overflow:hidden; background:var(--ink2)}
+  .recit-txt{grid-column:2; grid-row:1; padding:10vh 0 20vh}
+  .recit-vue .rv{position:absolute; inset:0; opacity:0; transition:opacity .9s}
+  .recit-vue .rv.on{opacity:1}
+  .recit-vue .rv img{transform:scale(1.09)}
+  .recit-vue figcaption{position:absolute; left:0; right:0; bottom:0; padding:60px 22px 18px; background:linear-gradient(transparent,rgba(10,12,14,.88))}
+  .rv.dedans{display:none}
+}
+@media (max-width:860px){
+  .front-g{grid-template-columns:1fr} .front-c{border-left:0; border-top:1px solid var(--line-strong)} .front-c:first-child{border-top:0}
+  .front-f{grid-template-columns:1fr 1fr} .front-f li:first-child{grid-column:1/-1}
+}
+@media (max-width:620px){.recit{scroll-margin-top:200px; padding-top:20px} .ouv{height:calc(100svh - 190px); min-height:540px} .ouv-in{padding-bottom:34px} .ouv h1{letter-spacing:.03em; font-size:16.2vw} .ouv-act{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.ouv canvas,.recit-vue .rv{transition:none}}
+
+/* musique d'ambiance : bouton dans l'en-tête (ambiance.js) */
+.son{display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; background:none; border:1px solid var(--accent-deep); color:var(--bone); cursor:pointer}
+.son:hover{border-color:var(--accent)}
+.son:focus-visible{outline:2px solid var(--accent-bright); outline-offset:3px}
+.son svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round}
+.son .o{display:none}
+.son[aria-pressed="true"]{border-color:var(--accent); color:var(--accent-bright)}
+.son[aria-pressed="true"] .o{display:block} .son[aria-pressed="true"] .x{display:none}
