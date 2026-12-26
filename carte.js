@@ -754,7 +754,7 @@ function liste(l){const u=E('ul','fo-l');for(const q of l)u.append(E('li','',q))
 const nl=n=>n>=1e6?nb(Math.round(n/1e5)/10)+' M':nb(n);
 function rang(id,nom,val,sous,l){const b=E('button','fo-b');b.type='button';b.dataset.lieu=id;b.append(E('span','',nom),E('span','',val));if(sous)b.append(E('small','',sous));if(l!=null){const i=E('i');i.style.setProperty('--l',l);b.append(i)}return b}
 /* hologrammes : holo.js est chargé quand une fiche a quelque chose à projeter */
-let HO=null;function holo(){return HO||(HO=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='holo.js';s.onload=()=>{const H=window.CytHolo;Object.assign(H.sources,{fregate:meshFregate,destroyer:meshDestroyer,transport:meshTransport,moniteur:meshMoniteur});for(const k in H.sources){const f=H.sources[k];H.sources[k]=()=>{const a=f();return a instanceof Float32Array?a:new Float32Array(a)}}ok(H)};s.onerror=()=>{HO=null;ko()};document.head.append(s)}))}
+let HO=null;function holo(){return HO||(HO=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='holo.js';s.onload=()=>ok(window.CytHolo);s.onerror=()=>{HO=null;ko()};document.head.append(s)}))}
 let PRIS='';   // unité choisie, gardée tant qu'on reste sur la même fiche
 function troupe(l){const w=E('div','ho'),L=E('div','ho-l'),V=E('div','ho-p'),D=E('div','ho-d'),val=q=>q.q==null?'Inconnu':nb(q.q);
   const choix=(q,b)=>{PRIS=focus+'|'+q.m+q.n;for(const c of L.querySelectorAll('button'))c.setAttribute('aria-pressed',String(c===b));const m=FO.modeles[q.m]||{},eq=E('ul');for(const e of m.eq||[])eq.append(E('li','',e));
