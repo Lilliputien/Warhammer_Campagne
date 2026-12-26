@@ -3,12 +3,14 @@
    Coupée par défaut : un navigateur interdit le son avant un clic, et un
    joueur qui ouvre le site au bureau ne veut pas être surpris.
    Le choix est retenu : à la visite suivante, elle reprend au premier geste.
+   Musique composée pour le site. Instruments : Sonatina Symphonic Orchestra
+   (CC Sampling Plus 1.0) et VSCO 2 Community Edition (CC0).
    Chaque fichier contient une seconde de marge de chaque côté ; on boucle
    au milieu, là où le son est périodique, donc sans couture.
    ============================================================ */
 window.CytSon=(()=>{'use strict';
-const PISTES={note:{src:'ambiance/note.mp3',d:80}},CLE='cyt-ambiance',NIV=.55;
-let ctx=null,gain=null,src=null,piste='note',on=false,cache={},n=0;
+const PISTES={croisade:{src:'ambiance/croisade.mp3',d:36*4*60/69}},CLE='cyt-ambiance',NIV=.55;
+let ctx=null,gain=null,src=null,piste='croisade',on=false,cache={},n=0;
 let voulu=false;try{voulu=localStorage.getItem(CLE)==='1'}catch(e){}
 const b=document.createElement('button');b.type='button';b.className='son';b.id='son';
 b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12 6v12l-4.4-3.5H4z"/><path class="o" d="M15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>';

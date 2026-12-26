@@ -55,12 +55,13 @@ document.addEventListener('visibilitychange',va);still.addEventListener('change'
 
 /* ----- où en est la guerre ----- */
 const E=(t,c,k)=>{const e=document.createElement(t);if(c)e.className=c;if(k!=null)e.textContent=k;return e};
-function front(){const z=document.getElementById('front');if(!z||typeof chronoGroups!=='function')return;const G=chronoGroups(),ouverts=G.filter(g=>!g.sealed),ac=ouverts[ouverts.length-1],J=G.flatMap(g=>g.parts.filter(p=>p.etat==='jouee').map(p=>({...p,g}))),b=J[J.length-1],M=typeof CAMPAGNE!=='undefined'?CAMPAGNE.moments:[],ev=M.flatMap(m=>m.monde.filter(e=>!e.proposition)).pop(),nom=id=>{const s=sysFind(id);return s?s.e.nom:''};
-  const carte=(eb,ti,tx,cible,lab,fac)=>{const a=E('article','front-c');if(fac)a.dataset.theme=fac;a.append(E('span','front-eb',eb),E('h3','',ti),E('p','',tx));const c=E('button','front-l',lab);c.type='button';if(cible.go){c.dataset.go=cible.go}else c.dataset.campagne=cible.id;a.append(c);return a};
+function front(){const z=document.getElementById('front');if(!z||typeof chronoGroups!=='function')return;const G=chronoGroups(),ouverts=G.filter(g=>!g.sealed),ac=ouverts[ouverts.length-1],J=G.flatMap(g=>g.parts.filter(p=>p.etat==='jouee').map(p=>({...p,g}))),b=J[J.length-1],actes=typeof CAMPAGNE!=='undefined'&&CAMPAGNE.actes,M=actes?CAMPAGNE.moments:[],ev=M.flatMap(m=>m.monde.filter(e=>!e.proposition)).pop(),nom=id=>{const s=sysFind(id);return s?s.e.nom:''};
+  const carte=(eb,ti,tx,cible,lab,fac)=>{const a=E('article','front-c');if(fac)a.dataset.theme=fac;a.append(E('span','front-eb',eb),E('h3','',ti),E('p','',tx));const c=E('button','front-l',lab);c.type='button';if(cible.go)c.dataset.go=cible.go;else if(cible.carte)c.dataset.carte=cible.carte;else c.dataset.campagne=cible.id;a.append(c);return a};
   const reste=ac.parts.filter(p=>p.etat!=='jouee').length,w=E('div','front-g');
   w.append(carte(ac.num,ac.title,`${ac.teaser||''} ${ac.parts.length-reste} parties jouées sur ${ac.parts.length}.`,{go:'/actes'},'Voir la chronologie'));
-  if(b){const f=facByName(b.vainqueur);w.append(carte('Dernière bataille',b.titre,`${b.camps.join(' contre ').replace(/ contre (L)/,(m,l)=>' contre '+l.toLowerCase())}, ${nom(b.lieu).replace(/^L(a|e) /,(m,q)=>'l'+q+' ')}. ${b.vainqueur==='Match nul'?'Match nul':'Vainqueur : '+b.vainqueur}.`,{id:'bat-'+b.id},'Voir la bataille',f&&f.id))}
+  if(b){const f=facByName(b.vainqueur);w.append(carte('Dernière bataille',b.titre,`${b.camps.join(' contre ').replace(/ contre (L)/,(m,l)=>' contre '+l.toLowerCase())}, ${nom(b.lieu).replace(/^L(a|e) /,(m,q)=>'l'+q+' ')}. ${b.vainqueur==='Match nul'?'Match nul':'Vainqueur : '+b.vainqueur}.`,actes?{id:'bat-'+b.id}:{go:'/batailles'},'Voir la bataille',f&&f.id))}
   if(ev)w.append(carte('Pendant ce temps',ev.titre,ev.texte,{id:'evt-'+ev.id},'Voir sur la carte',ev.f));
+  else w.append(carte('Sous-secteur Cythonis','Les autres systèmes',"Minerai, grain, coques neuves : ce qui arrive à Cytherea touche les six autres systèmes.",{carte:'cythonis'},'Voir sur la carte'));
   const l=E('ul','front-f');for(const f of FACTIONS){const i=E('li');i.dataset.theme=f.id;const a=E('a','',f.name);a.href='#/factions/'+f.id;a.dataset.go='/factions/'+f.id;const v=SCORES[f.name]||0;a.append(E('span','',v?v+(v>1?' victoires':' victoire'):'Aucune victoire'));i.append(a);l.append(i)}
   z.replaceChildren(w,l)}
 

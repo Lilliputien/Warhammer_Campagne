@@ -16,7 +16,51 @@
    releves : { a1p1:{ forces:{krieg:{pts:500,liste:['…']}}, pertes:{krieg:314} } }
      Une valeur absente s'affiche « Pas encore consigné ».
    ============================================================ */
+/* ------------------------------------------------------------
+   ÉTAT DES FORCES : ce que la carte montre par défaut, sans choisir d'acte.
+   Tout vient du dossier (systeme.js, page d'accueil). Rien de réservé au
+   maître de campagne : ni vulnérabilités, ni soupçons.
+   forces : c  = effectif « militaires et administratifs » du recensement
+            ab = la même chose en court, pour la carte
+            t  = unités et défenses connues
+            fl = vaisseaux [nom, nombre]
+   systemes (sous-secteur) : st = ligne courte sur la carte, etat = 'menace' | 'tendu',
+            dep = ce que le dossier dit de sa dépendance
+   flux   : ce qui part de Cytherea vers les autres systèmes
+   Une entrée { p:true, x:'…' } est une proposition, jamais mise en ligne.
+   ------------------------------------------------------------ */
+const FORCES={
+  lieux:{
+    "cytherea-prime":{c:180e6,ab:"~180 M mil. et admin.",t:["Precinct-Fortress de l'Adeptus Arbites","Autorité militaire du système : la Garde Cytheréenne, effectif inconnu du Conseil"]},
+    "cytherea-minor":{c:12e6,ab:"~12 M, macro-canons",t:["Batteries de macro-canons","Stations d'écoute orbitale"]},
+    "voidhold":{c:90e3,ab:"~90 000, Escadre de Picket",t:["Trois cales sèches, seul chantier de coques neuves du sous-secteur"],fl:[["Frégate Sword",3],["Destroyer Cobra",2],["Transport",1]]},
+    "seuil-aquila":{ab:"Balise gardée",t:["Balise astropathique, entretenue par un détachement de l'Escadre de Picket"],fl:[["Frégate Sword, en rotation depuis Voidhold",2]],prete:true},
+    "ceinture-kharvos":{ab:"Une patrouille par an",t:["Aucune garnison. L'Escadre de Picket passe une semaine par an, avec la même trajectoire"]},
+    "solferrum":{c:3e6,ab:"~3 M, milice minière",t:["Milice minière"]},
+    "masalis":{c:9e6,ab:"~9 M, milice",t:["Milice de Masalis : quatorze émeutes de la faim réprimées en trois siècles, aucun ennemi extérieur","Augures orbitaux"]},
+    "vulkanis-rho":{c:60e6,ab:"~60 M mil. et admin.",t:["Arme le système : lasguns, blindage, munitions, moteurs"]},
+    "occludus-rha":{c:4e5,ab:"~400 000, Skitarii",t:["Skitarii du Mechanicus","Choralis Cytherea : cent quarante Astropathes sous double surveillance"]},
+    "ossiana":{c:2e6,ab:"~2 M mil. et admin.",t:["Autorité du Cardinal d'Ossiana"]},
+    "naogeth":{ab:"Accès interdit",t:["Aucune force autorisée : Décret d'Interdiction Lachrymae"]},
+    "bastion-ashkar":{c:132e3,ab:"~132 000 soldats, 88e de Krieg",t:["Un régiment complet de garde planétaire, renouvelé tous les vingt ans","La 88e de Krieg, commandée par Kessler, artillerie pointée vers le huitième corps"]},
+    "redoute-ashkar":{ab:"Siège de deux ans",t:["Murailles étagées, champs de tir sur trente kilomètres, silos de défense dans la roche","Munitions pour un siège de deux ans, canons jamais tirés en cinq cent septante ans"]},
+    "seuil-ashkar":{ab:"Tenu par la garnison",t:["Réservé au Munitorum et à la Marine Impériale, surveillé par la garnison d'Ashkar"]},
+    "champ-tarn":{ab:"Aucune garnison",t:["Équipes de récupération, par saison"]},
+    "echos-shard":{ab:"Station de techno-augures",t:["Une petite station de techno-augures, sans garnison connue"]},
+    "frostmark-carcer":{c:2e5,ab:"~200 000 gardiens",t:["Deux cent mille gardiens pour quatorze millions de condamnés","Station de veille en orbite"]}
+  },
+  systemes:{
+    "sys-solace":{st:"Deux ans de réserves",etat:"tendu",t:["Tribunal de l'Adeptus Arbites"],dep:["Sans Cytherea, Solace affame ses propres mondes en deux ans.","La dîme s'entasse dans les entrepôts, plus personne ne vient la chercher."]},
+    "sys-draev":{st:"Minerai menacé",etat:"menace",t:[],dep:["Draev Kolt ne peut pas forger sans le minerai de Solferrum, et les Gueules de Solferrum ont été attaquées.","Si Draev Kolt s'arrête, le sous-secteur cesse de s'armer."]},
+    "sys-hesper":{st:"Nourrie par Masalis",etat:"tendu",t:[],dep:["Le rendement a chuté de près d'un tiers. Masalis comble le déficit depuis huit ans."]},
+    "sys-anselm":{st:"Seul carrefour, saturé",etat:"tendu",t:["Les seuls Navigateurs encore à louer du sous-secteur","La 88e de Krieg y a attendu sept mois, avant d'être réaffectée à Bastion Ashkar"],dep:["Tout passe par ses trois seuils. S'il tombe, les six autres systèmes deviennent six îles séparées."]},
+    "sys-tessine":{st:"Muette depuis six ans",etat:"tendu",t:[],dep:["Le conseil de familles a cessé de répondre aux convocations de Solace.","Un passage de contrebande la relie à Cytherea sans passer par Anselm's Reach."]},
+    "sys-kelmoradh":{st:"",etat:"",t:["Deux expéditions envoyées, aucune revenue"],dep:["Interdit de navigation."]}
+  },
+  flux:[{n:"Minerai",de:"Solferrum",a:["draev"],c:"#E07A50"},{n:"Grain",de:"Masalis",a:["hesper","solace"],c:"#D2CE7A"},{n:"Coques neuves",de:"Voidhold",vers:"tout le sous-secteur",a:["solace","draev"],c:"#A9CFE4"}]
+};
 const CAMPAGNE={
+  actes:false,   // la barre des actes reste cachée tant que les actes ne sont pas réécrits
   moments:[
     { id:"prologue",
       controle:{
