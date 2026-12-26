@@ -6,6 +6,7 @@
 <title>Cytherea — Le Nœud de Résonance · Chronique de Campagne</title>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="carte.css">
 <link rel="stylesheet" href="fx-custodes.css">
 <link rel="stylesheet" href="fx-krieg.css">
 </head>
@@ -112,7 +113,19 @@
   </section>
 </section>
 
-<section id="v-systeme" class="view"><div class="sec" id="systemeBody"></div></section>
+<section id="v-systeme" class="view">
+  <div class="carte no-xref" id="carte">
+    <canvas id="carte-cv" aria-hidden="true"></canvas>
+    <button class="carte-retour" id="carte-bk" type="button" hidden><span aria-hidden="true">‹</span><span>Retour</span><span id="carte-bkn"></span></button>
+    <div class="carte-in">
+      <div class="carte-titre" id="carte-ttl"><span class="eyebrow">Dossier Administratum</span><h2>Le système de Cytherea</h2></div>
+      <div class="carte-barre"><nav class="carte-fil" id="carte-bc" aria-label="Position sur la carte"><span aria-current="location">La galaxie</span></nav><a class="carte-lien" id="carte-cl" hidden>Lire la fiche</a></div>
+      <section class="carte-fiche" aria-live="polite"><h3 id="carte-ct">La galaxie</h3><p id="carte-cm">Imperium de l’Humanité, M42</p><p id="carte-cx">L'Imperium, coupé en deux par la Cicatrix Maledictum. Les pointillés délimitent les cinq Segmenta, le voile violet l'Imperium Nihilus. Choisis un repère, ou descends vers Cythonis.</p></section>
+      <div class="carte-bas"><details id="carte-exl"><summary id="carte-exn">Aller vers un autre lieu</summary><div class="carte-ex" id="carte-ex"></div></details><button id="carte-re" type="button">Rejouer la visite</button></div>
+    </div>
+  </div>
+  <div class="sec" id="systemeBody"></div>
+</section>
 
 <section id="v-factions" class="view">
   <div class="sec">

@@ -1102,6 +1102,20 @@ function mountTables(viewId){
   if(viewId==='v-atelier'&&ME.role==='admin') loadTables().then(T=>T&&T.mountAtelier(document.getElementById('atelierBody'),{sb,systeme:(typeof SYSTEME!=='undefined'?SYSTEME:null)})).catch(()=>{});
   else if(viewId==='v-batailles'&&sb) loadTables().then(T=>T&&T.renderPublished(document.getElementById('battleMaps'),{sb})).catch(()=>{});
 }
+/* Carte interactive de la page Système (carte.js, images dans carte/), chargée à la demande.
+   On attend la session : rien n'est téléchargé derrière l'écran de connexion. */
+let CARTE_P=null;
+function loadCarte(){
+  if(CARTE_P) return CARTE_P;
+  const hote=document.getElementById('carte');
+  CARTE_P=new Promise((res,rej)=>{
+    const s=document.createElement('script'); s.src='carte.js';
+    s.onload=()=>res(window.CytCarte); s.onerror=()=>rej(new Error('carte.js'));
+    document.head.appendChild(s);
+  }).then(C=>{ C.mount(hote); return C; });
+  CARTE_P.catch(()=>{ CARTE_P=null; hote.classList.add('absente'); });
+  return CARTE_P;
+}
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));}
 function setActive(r){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('data-go')===r));}
 
@@ -1145,6 +1159,7 @@ function go(route, opts){
   else if(opts.keepScroll) {}
   else if(target){ const bar=document.querySelector('header.bar'); jump(target.getBoundingClientRect().top + window.scrollY - (bar?bar.offsetHeight:70) - 14); }
   else jump(0);
+  if(viewId==='v-systeme' && !document.body.classList.contains('locked') && document.getElementById('gate').classList.contains('hidden')) loadCarte().catch(()=>{});   // carte interactive (carte.js)
   mountTables(viewId);   // cartes de bataille (tables.js), chargées à la demande
   if(window.CytFX) window.CytFX.onView(fac, viewId, opts);   // effets de faction (fx-custodes.js)
 }
@@ -1244,6 +1259,7 @@ function sysEntry(e, depth){
     ${e.type?`<div class="corps-type">${e.type}</div>`:''}
     ${meta.length?`<dl class="corps-meta">${meta.join('')}</dl>`:''}
     ${sysImages(e)}
+    <button class="corps-carte" type="button" data-carte="${e.id}">Voir sur la carte</button>
     ${(e.lore||[]).length?`<div class="sys-lore">${e.lore.map(t=>`<p>${t}</p>`).join('')}</div>`:''}
     ${(e.enfants||[]).length?`<div class="corps-enfants">${e.enfants.map(c=>sysEntry(c,depth+1)).join('')}</div>`:''}
   </article>`;
@@ -1269,8 +1285,7 @@ function renderSysteme(){
   const index=S.corps.map(e=>`<li><a data-go="/systeme/${e.id}" href="#/systeme/${e.id}">${e.num?`<span class="n">${e.num}</span>`:''}${e.nom}</a></li>`).join('')
     + `<li><a data-go="/systeme/institutions" href="#/systeme/institutions">Institutions et décrets</a></li>`
     + `<li><a data-go="/systeme/cythonis" href="#/systeme/cythonis">Le sous-secteur Cythonis</a></li>`;
-  host.innerHTML=`<div class="sec-head"><span class="eyebrow">Dossier Administratum</span><h2>Le système de Cytherea</h2></div>
-    <dl class="fiche">${S.fiche.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>
+  host.innerHTML=`<dl class="fiche">${S.fiche.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>
     <ol class="sys-index">${index}</ol>
     <div class="subhead">Les orbites</div>
     ${S.corps.map(e=>sysEntry(e,0)).join('')}
@@ -1296,6 +1311,8 @@ function renderSysteme(){
 document.addEventListener('click',e=>{
   const tb=e.target.closest('.tbtn');
   if(tb){ e.preventDefault(); const row=tb.closest('.hrow.track'); if(row) adjustEntry(row, tb.classList.contains('plus')?1:-1); return; }
+  const vc=e.target.closest('[data-carte]');
+  if(vc){ e.preventDefault(); navigate('/systeme'); loadCarte().then(C=>C.voir(vc.getAttribute('data-carte'))).catch(()=>{}); return; }
   const j=e.target.closest('[data-jump]');
   if(j){e.preventDefault();const t=document.getElementById(j.getAttribute('data-jump'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return;}
   const t=e.target.closest('[data-go]');if(!t)return;
