@@ -484,7 +484,7 @@
     if (!anim()) return;
     const tws = [], triggers = [];
     if (HAS.st && fresh) {
-      const els = $$(":scope > *", ROOT).filter(e => !e.matches(".back, .eyebrow, h2, .meta, .herotable")).concat($$(".herotable > .hrow", ROOT));
+      const els = $$(":scope > *", ROOT).filter(e => !e.matches(".back, .dossier, .herotable")).concat($$(".herotable > .hrow", ROOT));
       gsap.set(els, { clipPath: "inset(0 0 100% 0)", y: 16, opacity: 0.001 });
       triggers.push(...ScrollTrigger.batch(els, { start: "top 92%", once: true, onEnter: batch => gsap.to(batch, { clipPath: "inset(0 0 0% 0)", y: 0, opacity: 1, duration: 1.1, ease: "expo.out", stagger: 0.1, clearProps: "clipPath,transform,opacity" }) }));
     }

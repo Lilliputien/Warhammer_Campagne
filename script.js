@@ -785,11 +785,38 @@ function el(h){const t=document.createElement('template');t.innerHTML=h.trim();r
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
 
+/* Dossiers de faction (dossiers.css) : un objet par faction, sur la liste et en tête de sa page.
+   Textes : phrases et traits déjà présents dans FACTIONS, rien de nouveau. */
+const DOSSIERS={
+  necrons:{sous:"Necrons · Dynastie inconnue",phrase:"Ils ne défendent pas un territoire. Ils répondent à une convocation.",chef:"Szareth · le Premier Réveillé"},
+  'red-choir':{sous:"World Eaters",phrase:"Pas de cri de guerre. Seulement le travail des chaînes et des haches.",chef:"Vortak, Gorge-Close"},
+  'treizieme-cantique':{sous:"Emperor's Children",phrase:"Ils ne veulent pas la détruire. Ils veulent la posséder, la prolonger, s'y noyer.",chef:"Sigrim le Fourbe, l'Archisonneur"},
+  custodes:{sous:"Adeptus Custodes",phrase:"Là où l'Astra Militarum tient des lignes, les Custodes tiennent des principes.",chef:"Aelric · Capitaine-Bouclier · Porteur du Verdict"},
+  krieg:{sous:"Death Korps of Krieg",lignes:[["Unité","Death Korps of Krieg"],["Commandant","Maréchal de siège Kessler"],["Mention","Ne recule jamais"],["Observation","Compte chaque mètre"]]}
+};
+/* tete=false : lien de la liste ; tete=true : en-tête de la page.
+   .eyebrow, h2, .accentbar et .meta .chip servent d'accroches aux modules fx-*.js. */
+function dossierHTML(f, tete){
+  const d=DOSSIERS[f.id]||{sous:f.real}, H=tete?'h2':'h3';
+  const eb=tete?`<span class="eyebrow">${f.tag}</span>`:'';
+  const titre=`<${H}>${f.name}${tete?'<span class="accentbar"></span>':''}</${H}>`;
+  const sous=`<div class="meta"><span class="chip">${d.sous}</span></div>`;
+  const phrase=d.phrase&&!tete?`<p>${d.phrase}</p>`:'', chef=d.chef?`<div class="chef">${d.chef}</div>`:'';
+  const image='<div class="img" aria-hidden="true"></div>';
+  const corps={
+    necrons:()=>`${image}<div class="txt"><svg width="62" height="62" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M30 4 52 30 30 56 8 30Z"/><path d="M30 16v28M20 30h20"/></svg>${eb}${titre}${sous}${phrase}${chef}</div>`,
+    'red-choir':()=>`<svg width="56" height="56" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><path d="M8 10 52 50M52 10 8 50M30 4v52"/></svg>${eb}${titre}${sous}${phrase}${chef}`,
+    'treizieme-cantique':()=>`${'<i aria-hidden="true"></i>'.repeat(7)}<div class="voile"></div><div class="txt">${eb}${titre}${sous}${phrase}${chef}</div>`,
+    custodes:()=>`<div class="cadre"><div class="txt">${eb}${titre}${sous}${phrase}${chef}</div>${image}</div>`,
+    krieg:()=>`<div class="txt">${tete?eb:'<div class="cote">REGISTRE 88e · KRIEG</div>'}${titre}${tete?sous:''}<dl class="lignes">${d.lignes.slice(tete?1:0).map(l=>`<div><dt>${l[0]}</dt><dd>${l[1]}</dd></div>`).join('')}</dl></div><div class="photo" aria-hidden="true">${image}</div>`
+  }[f.id];
+  const dedans=corps?corps():eb+titre+sous;
+  return tete?`<header class="dossier tete d-${f.id} no-xref">${dedans}</header>`
+             :`<a class="dossier d-${f.id}" data-go="/factions/${f.id}" href="#/factions/${f.id}" data-theme="${f.id}">${dedans}</a>`;
+}
 function renderFactions(){
   const g=document.getElementById('factionGrid'); g.innerHTML='';
-  FACTIONS.forEach(f=>g.appendChild(el(`<a class="card" data-go="/factions/${f.id}" data-theme="${f.id}">
-    <span class="tag">${f.tag}</span><h3>${f.name}</h3><div class="real">${f.real}</div>
-    <p>${f.lore[0].slice(0,120)}…</p><div class="more">Ouvrir le dossier →</div></a>`)));
+  FACTIONS.forEach(f=>g.appendChild(el(dossierHTML(f,false))));
 }
 function renderFactio(id){
   const f=FACTIONS.find(x=>x.id===id), d=document.getElementById('factioDetail');
@@ -797,9 +824,7 @@ function renderFactio(id){
   d.className='sec factio factio-'+id;
   const mode=heroMode(id);
   d.innerHTML=`<a class="back" data-go="/factions">← Tous les dossiers</a>
-    <span class="eyebrow">${f.tag}</span>
-    <h2>${f.name}<span class="accentbar"></span></h2>
-    <div class="meta"><span class="chip">${f.real}</span></div>
+    ${dossierHTML(f,true)}
     <div class="subhead">Lore</div>
     <div class="lore">${f.lore.map(p=>`<p>${p}</p>`).join('')}</div>
     <div class="subhead">Dirigeant</div>
