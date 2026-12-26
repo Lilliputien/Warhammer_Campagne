@@ -18,46 +18,138 @@
    ============================================================ */
 /* ------------------------------------------------------------
    ÉTAT DES FORCES : ce que la carte montre par défaut, sans choisir d'acte.
-   Tout vient du dossier (systeme.js, page d'accueil). Rien de réservé au
-   maître de campagne : ni vulnérabilités, ni soupçons.
-   forces : c  = effectif « militaires et administratifs » du recensement
-            ab = la même chose en court, pour la carte
-            t  = unités et défenses connues
-            fl = vaisseaux [nom, nombre]
-   systemes (sous-secteur) : st = ligne courte sur la carte, etat = 'menace' | 'tendu',
-            dep = ce que le dossier dit de sa dépendance
-   flux   : ce qui part de Cytherea vers les autres systèmes
-   Une entrée { p:true, x:'…' } est une proposition, jamais mise en ligne.
+   Rien de réservé au maître de campagne : ni vulnérabilités, ni soupçons.
+   modeles : fiche commune d'un hologramme (holo/<id>.json) : taille, équipement
+   lieux   : c  = effectif « militaires et administratifs » du recensement
+             ab = ligne courte sur la carte
+             t  = ce qui n'a pas d'image
+             u  = unités    { m modèle, n nom, q nombre (null = inconnu), un unité, d détail }
+             fl = vaisseaux { m, n, q, noms, d, civ:1 pour un civil }
+   systemes: st = ligne courte sur la carte, etat = 'menace' | 'tendu',
+             dep = son lien avec Cytherea, im = ce que la guerre y change
+   flux    : échanges. de / a = clés de système ; tout passe par Anselm's Reach
    ------------------------------------------------------------ */
 const FORCES={
+  modeles:{
+    garde:{t:"1,80 m",eq:["Fusil laser","Gilet pare-éclats","Trois chargeurs, une gourde"]},
+    krieg:{t:"1,80 m",eq:["Fusil laser long, baïonnette","Masque respiratoire relié au bloc filtrant","Capote et sac de tranchée"]},
+    arbitre:{t:"1,85 m",eq:["Bouclier de répression","Masse à choc","Cuirasse complète"]},
+    mineur:{t:"1,75 m",eq:["Fusil court, à bout portant","Pic de taille","Masque à poussière, bouteilles d'air"]},
+    cavalier:{t:"2,70 m",eq:["Lance à fanion","Fusil laser dans la fonte","Cheval des steppes, élevé pour les troupeaux"]},
+    skitarii:{t:"1,90 m",eq:["Fusil galvanique","Jambes augmétiques","Antennes de liaison avec les prêtres"]},
+    gardien:{t:"2,10 m",eq:["Fusil à pompe","Perche à lanterne","Parka doublée, lunettes à neige"]},
+    pelerin:{t:"2,20 m",eq:["Bâton de procession","Encensoir","Aucune arme à feu"]},
+    douane:{t:"1,80 m",eq:["Fusil à pompe","Scaphandre scellé","Deux heures d'air"]},
+    parade:{t:"2,10 m",eq:["Sabre","Shako à plumet","Uniforme de cérémonie"]},
+    ombre:{t:"Taille estimée",eq:["Aucun relevé exploitable"]},
+    augure:{t:"2,05 m",eq:["Bras mécaniques","Antenne d'écoute","Tablette de relevés"]},
+    char:{t:"2,80 m",eq:["Canon long en tourelle","Deux canons de flanc","Équipage de cinq hommes"]},
+    artillerie:{t:"2,60 m",eq:["Canon de siège","Bouclier de pièce","Neuf servants par pièce"]},
+    macro:{t:"16 m",eq:["Deux tubes jumelés","Tourelle scellée dans la roche","Tir jusqu'à l'orbite haute"]},
+    fregate:{t:"1,6 km",eq:["Équipage : environ 26 000","Batteries d'escorte"]},
+    destroyer:{t:"1,5 km",eq:["Équipage : environ 15 000","Tubes lance-torpilles à la proue"]},
+    transport:{t:"2 km",eq:["Équipage : environ 8 000","Cales pour un corps d'armée"]},
+    croiseur:{t:"4,5 km",eq:["Équipage : environ 65 000","Lances de proue, batteries de flanc"]},
+    cotre:{t:"820 m",eq:["Équipage : environ 3 400","Canons de flanc, grappins d'abordage"]},
+    yacht:{t:"610 m",eq:["Équipage : environ 1 200","Salons d'apparat, batteries dissimulées"]},
+    barge:{t:"1,9 km",eq:["Équipage : environ 700","Douze bennes suspendues"]},
+    moniteur:{t:"2,4 km",eq:["Équipage : 2 300","Tous feux éteints"]}
+  },
   lieux:{
-    "cytherea-prime":{c:180e6,ab:"~180 M mil. et admin.",t:["Precinct-Fortress de l'Adeptus Arbites","Autorité militaire du système : la Garde Cytheréenne, effectif inconnu du Conseil"]},
-    "cytherea-minor":{c:12e6,ab:"~12 M, macro-canons",t:["Batteries de macro-canons","Stations d'écoute orbitale"]},
-    "voidhold":{c:90e3,ab:"~90 000, Escadre de Picket",t:["Trois cales sèches, seul chantier de coques neuves du sous-secteur"],fl:[["Frégate Sword",3],["Destroyer Cobra",2],["Transport",1]]},
-    "seuil-aquila":{ab:"Balise gardée",t:["Balise astropathique, entretenue par un détachement de l'Escadre de Picket"],fl:[["Frégate Sword, en rotation depuis Voidhold",2]],prete:true},
+    "cytherea-prime":{c:180e6,ab:"~21,4 M soldats",
+      u:[{m:"garde",n:"Garde planétaire de Cytherea Prime",q:21400000,un:"hommes, en 162 régiments",d:"Recrutée dans les strates moyennes de la ruche. Un soldat sur vingt a déjà quitté la planète."},
+         {m:"char",n:"Colonnes blindées",q:9600,un:"chars",d:"Sortis des chaînes de Vulkanis Rho. Ils gardent les artères au pied des flèches, seul endroit de la ruche où un char peut manœuvrer."},
+         {m:"arbitre",n:"Adeptus Arbites",q:48200,un:"Arbites",d:"Ils tiennent la Precinct-Fortress. Leurs rapports partent vers le tribunal de Solace, jamais vers le Conseil Système."},
+         {m:"ombre",n:"La Garde Cytheréenne",q:null,un:"Effectif inconnu",d:"L'autorité militaire du système lui revient. Le Conseil ignore son nombre et sa position, et deux augures n'ont jamais rendu la même image."}]},
+    "cytherea-minor":{c:12e6,ab:"~3 M servants, macro-canons",
+      u:[{m:"macro",n:"Batteries de macro-canons",q:1140,un:"pièces",d:"Pointées vers l'espace, au-dessus des hab-dômes. Un tir d'exercice par an, annoncé une semaine à l'avance."},
+         {m:"garde",n:"Servants et artilleurs",q:3050000,un:"hommes et femmes",d:"On naît artilleur sur Minor. Les postes passent de parent à enfant avec le logement."},
+         {m:"augure",n:"Stations d'écoute orbitale",q:62,un:"stations",d:"Tournées vers les deux seuils du système."}]},
+    "voidhold":{c:90e3,ab:"Escadre de Picket",t:["Trois cales sèches, seul chantier de coques neuves du sous-secteur"],
+      u:[{m:"douane",n:"Fusiliers de bord",q:11800,un:"fusiliers",d:"Ils tiennent les sas et les coursives. Aucun d'eux n'a jamais marché sur une planète."}],
+      fl:[{m:"fregate",n:"Frégate Sword",q:1,noms:["Dernière Dîme"],d:"Au mouillage, entre deux rotations au Seuil de l'Aquila."},
+          {m:"destroyer",n:"Destroyer Cobra",q:1,noms:["Patience de Vhalen"],d:"Prêt à appareiller en neuf heures, quand ses équipages sont à bord."},
+          {m:"transport",n:"Transport",q:1,noms:["Grâce d'Ossiana"],d:"Il relève les détachements et ravitaille la balise."}]},
+    "seuil-aquila":{ab:"Balise gardée",
+      u:[{m:"douane",n:"Détachement de la balise",q:900,un:"hommes",d:"Relevés tous les huit mois. Ils surveillent un point de l'espace où presque plus rien n'émerge."}],
+      fl:[{m:"fregate",n:"Frégate Sword",q:2,noms:["Serment Tenu","Longue Veille"],d:"Détachées de l'Escadre de Picket, en rotation permanente."}]},
+    "seuil-ashkar":{ab:"Tenu par la garnison",
+      fl:[{m:"moniteur",n:"Plateforme de surveillance",q:1,noms:["Station Secundus"],d:"Réservée au Munitorum et à la Marine Impériale. Elle ne figure sur aucune carte commerciale."},
+          {m:"destroyer",n:"Destroyer Cobra",q:1,noms:["Croc d'Ashkar"],d:"Détaché de l'Escadre de Picket, posté dans l'ombre de la plateforme."}]},
     "ceinture-kharvos":{ab:"Une patrouille par an",t:["Aucune garnison. L'Escadre de Picket passe une semaine par an, avec la même trajectoire"]},
-    "solferrum":{c:3e6,ab:"~3 M, milice minière",t:["Milice minière"]},
-    "masalis":{c:9e6,ab:"~9 M, milice",t:["Milice de Masalis : quatorze émeutes de la faim réprimées en trois siècles, aucun ennemi extérieur","Augures orbitaux"]},
-    "vulkanis-rho":{c:60e6,ab:"~60 M mil. et admin.",t:["Arme le système : lasguns, blindage, munitions, moteurs"]},
-    "occludus-rha":{c:4e5,ab:"~400 000, Skitarii",t:["Skitarii du Mechanicus","Choralis Cytherea : cent quarante Astropathes sous double surveillance"]},
-    "ossiana":{c:2e6,ab:"~2 M mil. et admin.",t:["Autorité du Cardinal d'Ossiana"]},
+    "solferrum":{c:3e6,ab:"~640 000 miliciens",
+      u:[{m:"mineur",n:"Milice minière",q:640000,un:"miliciens",d:"Levée dans les équipes de fond, une semaine sur neuf. Le chiffre date d'avant l'attaque des Gueules."}],
+      fl:[{m:"barge",n:"Barge à minerai",q:14,civ:1,d:"Elles chargent au bord des puits et partent en convoi vers Vulkanis Rho et Draev Kolt."}]},
+    "masalis":{c:9e6,ab:"~2,2 M miliciens",
+      u:[{m:"cavalier",n:"Milice montée",q:310000,un:"cavaliers",d:"Des bergers en armes. Ils suivent les troupeaux le jour, les routes du grain la nuit."},
+         {m:"garde",n:"Milice à pied",q:1900000,un:"miliciens",d:"Quatorze émeutes de la faim réprimées en trois siècles. Aucun ennemi extérieur."},
+         {m:"augure",n:"Augures orbitaux",q:96,un:"satellites",d:"Ils comptent les bêtes et les récoltes. Ils peuvent compter autre chose."}],
+      fl:[{m:"barge",n:"Barge à grain",q:9,civ:1,d:"Une rotation continue vers Voidhold, Cytherea Prime et Anselm's Reach."}]},
+    "vulkanis-rho":{c:60e6,ab:"~6,8 M gardes",
+      u:[{m:"garde",n:"Gardes des districts",q:6800000,un:"gardes",d:"Chaque Overseer entretient les siens. Ils surveillent d'abord le district voisin."},
+         {m:"char",n:"Chars en attente de livraison",q:14300,un:"chars",d:"Alignés sous la fumée, sans équipage. La plupart sont promis à Draev Kolt et à Solace."}],
+      fl:[{m:"barge",n:"Navette-cargo lourde",q:5,civ:1,d:"Une rotation toutes les onze minutes vers Voidhold, avec des pièces de coque."}]},
+    "occludus-rha":{c:4e5,ab:"~38 000 Skitarii",t:["Choralis Cytherea : cent quarante Astropathes, sous double surveillance"],
+      u:[{m:"skitarii",n:"Skitarii d'Occludus Rha",q:38400,un:"Skitarii",d:"Ils gardent les tours-temples et ce qu'elles archivent. Une cohorte entière escortait l'expédition de la Plaine de Verre."},
+         {m:"augure",n:"Prêtres-augures",q:21600,un:"prêtres",d:"Ils interrogent, indexent et préservent. En silence, la règle est liturgique."}]},
+    "ossiana":{c:2e6,ab:"~420 000 gardiens",
+      u:[{m:"pelerin",n:"Gardiens du pèlerinage",q:420000,un:"gardiens",d:"Le Decree Passive interdit à l'Ecclesiarchie d'entretenir des hommes en armes. Ils portent donc des bâtons."}]},
     "naogeth":{ab:"Accès interdit",t:["Aucune force autorisée : Décret d'Interdiction Lachrymae"]},
-    "bastion-ashkar":{c:132e3,ab:"~132 000 soldats, 88e de Krieg",t:["Un régiment complet de garde planétaire, renouvelé tous les vingt ans","La 88e de Krieg, commandée par Kessler, artillerie pointée vers le huitième corps"]},
-    "redoute-ashkar":{ab:"Siège de deux ans",t:["Murailles étagées, champs de tir sur trente kilomètres, silos de défense dans la roche","Munitions pour un siège de deux ans, canons jamais tirés en cinq cent septante ans"]},
-    "seuil-ashkar":{ab:"Tenu par la garnison",t:["Réservé au Munitorum et à la Marine Impériale, surveillé par la garnison d'Ashkar"]},
+    "bastion-ashkar":{c:132e3,ab:"132 000 soldats, 88e de Krieg",
+      u:[{m:"krieg",n:"La 88e de Krieg",q:46000,un:"hommes",d:"Commandée par Kessler. Elle creuse face au huitième corps, sur un monde où personne ne lui a demandé de creuser."},
+         {m:"artillerie",n:"Artillerie de siège de la 88e",q:620,un:"pièces",d:"Débarquée la première. Tous les tubes sont orientés vers Naogeth."},
+         {m:"garde",n:"Infanterie d'Ashkar",q:112000,un:"hommes",d:"Le gros du régiment, renouvelé tous les vingt ans. Aucun n'a vu de combat."},
+         {m:"artillerie",n:"Artillerie d'Ashkar",q:1450,un:"pièces, 14 000 servants",d:"Entretenue à la perfection, comme tout le reste."},
+         {m:"char",n:"Blindés d'Ashkar",q:1180,un:"chars, 6 000 hommes",d:"Ils sortent des hangars deux fois par an, pour la parade."}],
+      fl:[{m:"transport",n:"Transport de troupes de la 88e",q:2,noms:["Sans Retour","Le Compte Exact"],d:"Vides, moteurs froids. Aucun ordre de rembarquement n'a été donné."}]},
+    "redoute-ashkar":{ab:"Siège de deux ans",t:["Champs de tir sur trente kilomètres, munitions pour un siège de deux ans"],
+      u:[{m:"macro",n:"Batteries de la Redoute",q:1380,un:"pièces fixes",d:"Polies chaque semaine depuis cinq cent septante ans. Elles n'ont jamais tiré."}]},
+    "echos-shard":{ab:"61 techno-augures",
+      u:[{m:"augure",n:"Station de la Faille",q:61,un:"techno-augures",d:"Une curiosité géologique, disaient les registres. Plus personne ne répond à leurs rapports."}]},
     "champ-tarn":{ab:"Aucune garnison",t:["Équipes de récupération, par saison"]},
-    "echos-shard":{ab:"Station de techno-augures",t:["Une petite station de techno-augures, sans garnison connue"]},
-    "frostmark-carcer":{c:2e5,ab:"~200 000 gardiens",t:["Deux cent mille gardiens pour quatorze millions de condamnés","Station de veille en orbite"]}
+    "frostmark-carcer":{c:2e5,ab:"200 000 gardiens",t:["Station de veille en orbite, siège administratif"],
+      u:[{m:"gardien",n:"Gardiens de Frostmark",q:188000,un:"gardiens",d:"Le froid garde les prisonniers. Eux comptent les corps, une fois par an."},
+         {m:"gardien",n:"Rabatteurs",q:12000,un:"hommes",d:"Ils suivent les traces dans la neige quand un condamné tente sa chance. Ils reviennent souvent sans lui, rarement pour la même raison."}]},
+
+    "w-vharn-solace":{c:118e6,ab:"~6,3 M soldats",
+      u:[{m:"garde",n:"Garde planétaire de Solace",q:6300000,un:"hommes, en 48 régiments",d:"Dimensionnée pour un sous-secteur relié au reste de l'Imperium. Elle garde surtout des entrepôts."},
+         {m:"parade",n:"Garde des palais administratifs",q:28000,un:"gardes",d:"Plus souvent en parade qu'à l'exercice."},
+         {m:"arbitre",n:"Arbites du tribunal",q:22400,un:"Arbites",d:"La plus haute cour de Cythonis. Les affaires de Cytherea arrivent avec deux mois de retard."}],
+      fl:[{m:"croiseur",n:"Croiseur léger Dauntless",q:1,noms:["Autorité de Cythonis"],d:"À quai faute de pièces de coque. Seule Voidhold pourrait les fournir."},
+          {m:"cotre",n:"Cotre de la Garde",q:5,d:"Les seuls vaisseaux de Solace encore en état de patrouiller."}]},
+    "w-draev-kolt":{c:74e6,ab:"~214 000 Skitarii",
+      u:[{m:"skitarii",n:"Maniples de Draev Kolt",q:214000,un:"Skitarii",d:"La moitié garde les filons épuisés."},
+         {m:"char",n:"Parc blindé",q:5200,un:"chars",d:"Un tiers attend un acier qui n'arrive plus."}],
+      fl:[{m:"transport",n:"Transport d'armement",q:2,noms:["Ferrum Constans","Onzième Quota"],d:"Ils relient la forge à Solace et à Cytherea."},
+          {m:"barge",n:"Barge à minerai",q:6,civ:1,d:"Vides, en orbite d'attente. Elles devaient repartir vers Solferrum."}]},
+    "w-hesper":{c:8.2e6,ab:"~880 000 miliciens",
+      u:[{m:"garde",n:"Milice des silos",q:880000,un:"miliciens",d:"Levée parmi les récoltants. Elle n'a aucun vaisseau armé."}],
+      fl:[{m:"barge",n:"Barge à grain",q:11,civ:1,d:"Autrefois quarante. Le reste a été vendu, ou attend des pièces."}]},
+    "w-anselms-reach":{c:5.6e6,ab:"~64 000 douaniers",t:["Les seuls Navigateurs encore à louer du sous-secteur"],
+      u:[{m:"douane",n:"Douaniers de la station",q:64000,un:"douaniers",d:"Ils fouillent tout ce qui accoste. Ce qui passe ailleurs, ils ne le voient pas."}],
+      fl:[{m:"cotre",n:"Vaisseau de douane",q:4,noms:["Sceau Rompu","Octroi","Troisième Seuil","Bonne Foi"],d:"Quatre coques pour trois seuils à surveiller."},
+          {m:"transport",n:"Marchand en attente",q:31,civ:1,d:"Ils patientent des semaines pour un Navigateur."}]},
+    "w-vorn-tessine":{c:6.1e6,ab:"~210 000 gardes privés",
+      u:[{m:"parade",n:"Gardes des grandes familles",q:210000,un:"gardes, pour 17 maisons",d:"Aucun commandement commun. Chaque maison compte les hommes de la voisine."}],
+      fl:[{m:"yacht",n:"Yacht armé",q:6,d:"Ils appartiennent à trois familles. Leurs journaux de bord sont vierges depuis des mois."}]}
   },
   systemes:{
-    "sys-solace":{st:"Deux ans de réserves",etat:"tendu",t:["Tribunal de l'Adeptus Arbites"],dep:["Sans Cytherea, Solace affame ses propres mondes en deux ans.","La dîme s'entasse dans les entrepôts, plus personne ne vient la chercher."]},
-    "sys-draev":{st:"Minerai menacé",etat:"menace",t:[],dep:["Draev Kolt ne peut pas forger sans le minerai de Solferrum, et les Gueules de Solferrum ont été attaquées.","Si Draev Kolt s'arrête, le sous-secteur cesse de s'armer."]},
-    "sys-hesper":{st:"Nourrie par Masalis",etat:"tendu",t:[],dep:["Le rendement a chuté de près d'un tiers. Masalis comble le déficit depuis huit ans."]},
-    "sys-anselm":{st:"Seul carrefour, saturé",etat:"tendu",t:["Les seuls Navigateurs encore à louer du sous-secteur","La 88e de Krieg y a attendu sept mois, avant d'être réaffectée à Bastion Ashkar"],dep:["Tout passe par ses trois seuils. S'il tombe, les six autres systèmes deviennent six îles séparées."]},
-    "sys-tessine":{st:"Muette depuis six ans",etat:"tendu",t:[],dep:["Le conseil de familles a cessé de répondre aux convocations de Solace.","Un passage de contrebande la relie à Cytherea sans passer par Anselm's Reach."]},
+    "sys-solace":{m:"w-vharn-solace",st:"Deux ans de réserves",etat:"tendu",dep:["Sans Cytherea, Solace affame ses propres mondes en deux ans.","La dîme s'entasse dans les entrepôts, plus personne ne vient la chercher."],im:["Lord Corvusk a fait recalculer deux fois la réserve de grain. Le second chiffre est plus bas que le premier, et seul le premier circule."]},
+    "sys-draev":{m:"w-draev-kolt",st:"Minerai menacé",etat:"menace",dep:["Draev Kolt ne peut pas forger sans le minerai de Solferrum, et les Gueules de Solferrum ont été attaquées.","Si Draev Kolt s'arrête, le sous-secteur cesse de s'armer."],im:["Les convois de Solferrum arrivaient à moitié vides, puis il n'en est plus arrivé. Le Fabricator Locum a fait éteindre une ligne de manufactorum, avec l'ordre de ne pas en parler à Solace."]},
+    "sys-hesper":{m:"w-hesper",st:"Nourrie par Masalis",etat:"tendu",dep:["Le rendement a chuté de près d'un tiers. Masalis comble le déficit depuis huit ans."],im:["Le grain de Masalis vient encore, avec des semaines de retard. Sur les quais, on pèse désormais les sacs devant témoins."]},
+    "sys-anselm":{m:"w-anselms-reach",st:"Seul carrefour, saturé",etat:"tendu",dep:["Tout passe par ses trois seuils. S'il tombe, les six autres systèmes deviennent six îles séparées.","La 88e de Krieg y a attendu sept mois, avant d'être réaffectée à Bastion Ashkar."],im:["Les capitaines demandent encore le prix d'un Navigateur, pour n'importe quelle destination sauf Cytherea."]},
+    "sys-tessine":{m:"w-vorn-tessine",st:"Muette depuis six ans",etat:"tendu",dep:["Le conseil de familles a cessé de répondre aux convocations de Solace.","Un passage de contrebande la relie à Cytherea sans passer par Anselm's Reach."],im:["Des vaisseaux sans pavillon se posent de nuit sur les domaines. Ils amènent les réfugiés de la Ceinture de Kharvos, et le conseil n'en a rien dit à Solace."]},
     "sys-kelmoradh":{st:"",etat:"",t:["Deux expéditions envoyées, aucune revenue"],dep:["Interdit de navigation."]}
   },
-  flux:[{n:"Minerai",de:"Solferrum",a:["draev"],c:"#E07A50"},{n:"Grain",de:"Masalis",a:["hesper","solace"],c:"#D2CE7A"},{n:"Coques neuves",de:"Voidhold",vers:"tout le sous-secteur",a:["solace","draev"],c:"#A9CFE4"}]
+  flux:[
+    {n:"Minerai",c:"#E07A50",l:[["cytherea","draev"]],d:"des Gueules de Solferrum vers les forges de Draev Kolt"},
+    {n:"Grain",c:"#D2CE7A",l:[["cytherea","hesper"],["cytherea","solace"]],d:"de Masalis vers Hesper et Solace"},
+    {n:"Coques neuves",c:"#A9CFE4",l:[["cytherea","solace"],["cytherea","draev"]],d:"de Voidhold vers tout le sous-secteur"},
+    {n:"Armement",c:"#7FC4B5",l:[["draev","cytherea"],["draev","solace"]],d:"de Draev Kolt : blindages, armes lourdes, pièces de machine"},
+    {n:"Pèlerins",c:"#F6CF7E",l:[["solace","cytherea"],["hesper","cytherea"]],d:"de Solace et de Hesper vers Ossiana, souvent sans retour"},
+    {n:"Édits et courrier",c:"#E8DEC8",l:[["solace","cytherea"],["anselm","cytherea"]],d:"de Solace, avec les rares Navigateurs d'Anselm's Reach"},
+    {n:"Étoffes et vins",c:"#DDA0B6",l:[["tessine","solace"],["tessine","cytherea"]],d:"de Vorn Tessine, pour les flèches et les palais"}
+  ]
 };
 const CAMPAGNE={
   actes:false,   // la barre des actes reste cachée tant que les actes ne sont pas réécrits

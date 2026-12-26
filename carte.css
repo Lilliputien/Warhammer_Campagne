@@ -100,12 +100,39 @@
 .fo-s{display:block; font-size:.88rem; color:var(--bone-dim)}
 .fo-b{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 14px; width:100%; padding:9px 0 11px; background:none; border:0; border-top:1px solid var(--line); color:var(--bone); font:1rem/1.4 var(--body); text-align:left; cursor:pointer}
 .fo-b:hover{color:#FFDDA6}
-.fo-b span:nth-child(2){color:#FFDDA6; font-variant-numeric:tabular-nums}
+.fo-b span:nth-child(2){color:#FFDDA6}
 .fo-b small{grid-column:1/-1; font-size:.88rem; color:var(--bone-dim)}
 .fo-b i{grid-column:1/-1; height:3px; background:linear-gradient(#EBA956,#EBA956) 0/calc(var(--l)*100%) 100% no-repeat var(--ink2)}
 .fo-b .fo-e.menace{color:#FF8E66}
 .fo-t{margin:22px 0 8px!important}
 .cp-bl + .cp-bl{margin-top:0}
+.ex{display:grid; gap:1px; padding-left:16px!important; position:relative}
+.ex::before{content:""; position:absolute; left:0; top:12px; bottom:12px; width:4px; background:var(--f)}
+.ex b{font:400 1.08rem/1.35 var(--display); color:var(--f)}
+.ex span{font-size:.94rem; color:var(--bone-soft)}
+.fo-c{margin:14px 0 0!important; color:var(--bone-dim)}
+.fo-c b{font-weight:400; color:#FFDDA6}
+/* hologrammes d'unités (holo.js) */
+.ho{display:grid; grid-template-columns:minmax(0,1fr) 340px minmax(0,1fr); gap:0 26px; margin-top:16px; align-items:start}
+.ho-l h4{margin:14px 0 4px; font:400 1.2rem/1.3 var(--display); color:var(--bone)}
+.ho-l h4:first-child{margin-top:0}
+.ho-b{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; width:100%; min-height:44px; align-items:center; padding:8px 12px; background:none; border:0; border-top:1px solid var(--line); color:var(--bone); font:1rem/1.35 var(--body); text-align:left; cursor:pointer}
+.ho-b span:last-child{color:#FFDDA6; font-variant-numeric:tabular-nums}
+.ho-b:hover{background:var(--ink2)}
+.ho-b[aria-pressed="true"]{background:#33230F; color:#FFF1D2}
+.ho-p{position:relative; height:440px; background:radial-gradient(ellipse at 50% 88%,rgba(240,160,64,.14),transparent 62%),#0B0A08; border:1px solid #6E4A1E}
+.ho-v{position:absolute; inset:0; touch-action:pan-y; cursor:grab}
+.ho-v:active{cursor:grabbing}
+.carte .ho-v canvas{position:absolute; inset:0; width:100%; height:100%; z-index:auto}
+.ho-v.vide::after{content:"Projection indisponible"; position:absolute; inset:45% 0 auto; text-align:center; color:var(--bone-dim)}
+.ho.sans .ho-p{display:none}
+.ho-d h5{margin:0; font:400 1.35rem/1.25 var(--display); color:var(--bone)}
+.carte-fiche .ho-d p{margin:10px 0 0; font-size:1rem; line-height:1.55; color:var(--bone-soft)}
+.carte-fiche .ho-d .ho-q{margin-top:4px; color:#FFDDA6}
+.carte-fiche .ho-d .ho-n{margin-top:2px; font-style:italic; color:var(--bone)}
+.ho-d ul{list-style:none; margin:14px 0 0; padding:0}
+.ho-d li{padding:7px 0; border-top:1px solid var(--line); font-size:.95rem; color:var(--bone-dim)}
+.cp-cols + .cp-cols,.ho + .cp-cols,.fo-l + .cp-cols{margin-top:26px}
 /* carte.js n'a pas pu se charger : la page reste le dossier, sans vide au-dessus */
 .carte.absente .carte-in{padding-top:54px}
 .carte.absente .carte-barre,.carte.absente .carte-fiche,.carte.absente .carte-bas,.carte.absente .carte-retour,.carte.absente .carte-temps{display:none}
@@ -114,3 +141,5 @@
 @media (max-width:999px){.carte-retour{left:10px; top:8px; padding:4px 12px 4px 10px} #carte-bkn{display:none}}
 @media (max-width:640px){.carte-in{padding-top:430px} .carte-fiche{min-height:300px; padding:18px 18px 20px}}
 @media (max-width:760px){.carte-temps{overflow-x:auto; justify-content:flex-start; margin:0 -22px 10px; border-left:0; border-right:0; scroll-snap-type:x proximity} .carte-temps button{flex:0 0 auto; padding:7px 16px 8px; scroll-snap-align:start} .carte-photo{float:none; width:auto; margin:0 0 16px} .carte-couches{gap:6px} .carte-couches button{padding:8px 10px 8px 32px} .carte-couches button::before{left:11px} }
+@media (max-width:1040px){.ho{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px 22px} .ho-p{order:-2; height:400px} .ho-d{order:-1} .ho-l{grid-column:1/-1}}
+@media (max-width:640px){.ho{grid-template-columns:minmax(0,1fr)} .ho-p{height:380px} .ho-d{order:0} .ho-l{order:1}}

@@ -4,7 +4,6 @@
 #v-accueil{--plein:calc(50% - 50vw)}
 .ouv{position:relative; width:100vw; margin-left:var(--plein); height:min(calc(100svh - 64px),900px); min-height:560px; display:flex; align-items:flex-end; overflow:hidden; background:var(--ink)}
 .ouv::before{content:""; position:absolute; inset:0; background:linear-gradient(rgba(10,12,14,.45),rgba(10,12,14,.35) 45%,var(--ink) 96%),url("systeme/plaine-de-verre.webp") 40% 50%/auto 112%}
-.ouv[data-hero="puits"]::before{background:var(--ink)}
 .ouv canvas{position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity 1.2s}
 .ouv.prete canvas{opacity:1}
 .ouv-in{position:relative; width:100%; max-width:var(--maxw); margin:0 auto; padding:0 22px 58px}
@@ -17,13 +16,6 @@
 .ouv-b.plein{background:var(--accent); color:var(--ink)}
 .ouv-b.plein:hover{background:var(--accent-bright)}
 .ouv :focus-visible,.front :focus-visible{outline:2px solid var(--accent-bright); outline-offset:3px}
-.ouv[data-hero="puits"]{align-items:center}
-.ouv[data-hero="puits"] .ouv-in,.ouv[data-hero="puits"] .ouv-in p{text-align:center; padding-bottom:0}
-.ouv[data-hero="puits"] h1{margin-left:.07em}
-.ouv[data-hero="puits"] .ouv-in{padding-bottom:0}
-.ouv[data-hero="puits"] .ouv-lede{margin-left:auto; margin-right:auto}
-.ouv[data-hero="puits"] .ouv-act{justify-content:center}
-.ouv[data-hero="puits"] .ouv-in::before{content:""; position:absolute; z-index:-1; inset:-12% 8%; background:radial-gradient(closest-side,rgba(10,12,14,.72),rgba(10,12,14,0))}
 
 .front{padding:26px 0 10px}
 .front-g{display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line-strong)}
@@ -64,7 +56,7 @@
   .front-g{grid-template-columns:1fr} .front-c{border-left:0; border-top:1px solid var(--line-strong)} .front-c:first-child{border-top:0}
   .front-f{grid-template-columns:1fr 1fr} .front-f li:first-child{grid-column:1/-1}
 }
-@media (max-width:620px){.recit{scroll-margin-top:200px; padding-top:20px} .ouv{height:calc(100svh - 190px); min-height:540px} .ouv-in{padding-bottom:34px} .ouv h1{letter-spacing:.03em; font-size:16.2vw} .ouv-act{flex-direction:column} .ouv[data-hero="puits"] .ouv-act{align-items:stretch}}
+@media (max-width:620px){.recit{scroll-margin-top:200px; padding-top:20px} .ouv{height:calc(100svh - 190px); min-height:540px} .ouv-in{padding-bottom:34px} .ouv h1{letter-spacing:.03em; font-size:16.2vw} .ouv-act{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){.ouv canvas,.recit-vue .rv{transition:none}}
 
 /* musique d'ambiance : bouton dans l'en-tête (ambiance.js) */
