@@ -120,10 +120,15 @@
 .ho-b span:last-child{color:#FFDDA6; font-variant-numeric:tabular-nums}
 .ho-b:hover{background:var(--ink2)}
 .ho-b[aria-pressed="true"]{background:#33230F; color:#FFF1D2}
-.ho-p{position:relative; height:440px; background:radial-gradient(ellipse at 50% 88%,rgba(240,160,64,.14),transparent 62%),#0B0A08; border:1px solid #6E4A1E}
+.ho-p{position:relative; height:514px; background:radial-gradient(ellipse at 50% 88%,rgba(240,160,64,.14),transparent 62%),#0B0A08; border:1px solid #6E4A1E}
 .ho-v{position:absolute; inset:0; touch-action:pan-y; cursor:grab}
 .ho-v:active{cursor:grabbing}
-.carte .ho-v canvas{position:absolute; inset:0; width:100%; height:100%; z-index:auto}
+.carte .ho-v canvas{position:absolute; inset:0 0 74px; width:100%; height:calc(100% - 74px); z-index:auto}
+/* plaque gravée sous la projection : nom de l'unité, puis son type ou le nom du vaisseau */
+.carte .ho-t{position:absolute; inset:auto 0 0; height:74px; margin:0; padding:0 26px; display:flex; flex-direction:column; justify-content:center; text-align:center; pointer-events:none; border-top:1px solid #6E4A1E; background:radial-gradient(circle at 13px 13px,#B98544 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 13px) 13px,#B98544 2.5px,transparent 3px),radial-gradient(circle at 13px calc(100% - 13px),#B98544 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 13px) calc(100% - 13px),#B98544 2.5px,transparent 3px),#21160B}
+.ho-t b{font:400 1.12rem/1.2 var(--display); color:#FFE3B5; text-wrap:balance}
+.ho-t span{margin-top:3px; font-size:.9rem; line-height:1.2; color:#DDAE6C}
+.ho-t span:empty{display:none}
 .ho-v.vide::after{content:"Projection indisponible"; position:absolute; inset:45% 0 auto; text-align:center; color:var(--bone-dim)}
 .ho.sans .ho-p{display:none}
 .ho-d h5{margin:0; font:400 1.35rem/1.25 var(--display); color:var(--bone)}
@@ -141,5 +146,5 @@
 @media (max-width:999px){.carte-retour{left:10px; top:8px; padding:4px 12px 4px 10px} #carte-bkn{display:none}}
 @media (max-width:640px){.carte-in{padding-top:430px} .carte-fiche{min-height:300px; padding:18px 18px 20px}}
 @media (max-width:760px){.carte-temps{overflow-x:auto; justify-content:flex-start; margin:0 -22px 10px; border-left:0; border-right:0; scroll-snap-type:x proximity} .carte-temps button{flex:0 0 auto; padding:7px 16px 8px; scroll-snap-align:start} .carte-photo{float:none; width:auto; margin:0 0 16px} .carte-couches{gap:6px} .carte-couches button{padding:8px 10px 8px 32px} .carte-couches button::before{left:11px} }
-@media (max-width:1040px){.ho{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px 22px} .ho-p{order:-2; height:400px} .ho-d{order:-1} .ho-l{grid-column:1/-1}}
-@media (max-width:640px){.ho{grid-template-columns:minmax(0,1fr)} .ho-p{height:380px} .ho-d{order:0} .ho-l{order:1}}
+@media (max-width:1040px){.ho{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px 22px} .ho-p{order:-2; height:474px} .ho-d{order:-1} .ho-l{grid-column:1/-1}}
+@media (max-width:640px){.ho{grid-template-columns:minmax(0,1fr)} .ho-p{height:454px} .ho-d h5{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)} .ho-d{order:0} .ho-l{order:1}}
