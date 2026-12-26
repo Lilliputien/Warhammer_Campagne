@@ -75,7 +75,7 @@ function initGL(im){const x=glc.getContext('webgl',{premultipliedAlpha:true,alph
   x.texParameteri(x.TEXTURE_2D,x.TEXTURE_WRAP_S,x.REPEAT);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_WRAP_T,x.CLAMP_TO_EDGE);x.texParameteri(x.TEXTURE_2D,x.TEXTURE_MIN_FILTER,x.LINEAR);
   const ua=n=>x.getUniformLocation(A,n),ub=n=>x.getUniformLocation(B,n);x.useProgram(A);x.uniform3fv(ua('well'),TEX.well);
   GL={x,A,B,quad,hives:buf(meshHives()),voidh:buf(meshVoid()),ship:buf(meshShip()),rot:ua('rot'),pulse:ua('pulse'),px:ua('px'),uB:ub('B'),uC:ub('C'),uS:ub('S'),uH:ub('haze'),uF:ub('free'),aa:x.getAttribLocation(A,'a'),ap:x.getAttribLocation(B,'p'),an:x.getAttribLocation(B,'n'),ak:x.getAttribLocation(B,'k'),tP};
-  const G=GL.G=prog(VS,FSG);GL.ga=x.getAttribLocation(G,'a');GL.gu={};for(const n of['mode','rot','px','emis','seed','atm','cA','cB','cC','k'])GL.gu[n]=x.getUniformLocation(G,n)}
+  const G=GL.G=prog(VS,FSG);GL.ga=x.getAttribLocation(G,'a');GL.gu={};for(const n of['mode','rot','px','emis','mic','atm','T','E'])GL.gu[n]=x.getUniformLocation(G,n)}
 /* matrices en colonnes ; toView : repère planète -> écran */
 const mul=(a,b)=>{const o=[];for(let c=0;c<3;c++)for(let r=0;r<3;r++)o.push(a[r]*b[c*3]+a[3+r]*b[c*3+1]+a[6+r]*b[c*3+2]);return o},rY=a=>[Math.cos(a),0,-Math.sin(a),0,1,0,Math.sin(a),0,Math.cos(a)],rX=a=>[1,0,0,0,Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a)],rZ=a=>[Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a),0,0,0,1],app=(m,v)=>[0,1,2].map(r=>m[r]*v[0]+m[3+r]*v[1]+m[6+r]*v[2]);
 const toView=t=>mul(rZ(TILT),rY(-spin(t)));

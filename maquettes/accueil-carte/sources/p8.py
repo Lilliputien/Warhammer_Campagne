@@ -4,7 +4,7 @@ def rg(a,b,n=1):
     global g
     assert g.count(a)==n,(g.count(a),a[:80]);g=g.replace(a,b)
 rg("x.bindTexture(x.TEXTURE_2D,x.createTexture());x.texImage2D","const tP=x.createTexture();x.bindTexture(x.TEXTURE_2D,tP);x.texImage2D")
-rg("ak:x.getAttribLocation(B,'k')}}","ak:x.getAttribLocation(B,'k'),tP};\n  const G=GL.G=prog(VS,FSG);GL.ga=x.getAttribLocation(G,'a');GL.gu={};for(const n of['mode','rot','px','emis','seed','atm','cA','cB','cC','k'])GL.gu[n]=x.getUniformLocation(G,n)}")
+rg("ak:x.getAttribLocation(B,'k')}}","ak:x.getAttribLocation(B,'k'),tP};\n  const G=GL.G=prog(VS,FSG);GL.ga=x.getAttribLocation(G,'a');GL.gu={};for(const n of['mode','rot','px','emis','mic','atm','T','E'])GL.gu[n]=x.getUniformLocation(G,n)}")
 rg("function globe(cx,cy,R,t,al,orbiters){if(!GL){sprite('cytherea-prime',cx,cy,R,-2.4,al);return}","""function meshOn(){const{x}=GL;x.useProgram(GL.B);x.enable(x.DEPTH_TEST);for(const a of[GL.ap,GL.an,GL.ak])x.enableVertexAttribArray(a)}
 function drawMesh(m,B,C,S,h,free){const{x}=GL;x.bindBuffer(x.ARRAY_BUFFER,m.b);x.vertexAttribPointer(GL.ap,3,x.FLOAT,false,36,0);x.vertexAttribPointer(GL.an,3,x.FLOAT,false,36,12);x.vertexAttribPointer(GL.ak,3,x.FLOAT,false,36,24);x.uniformMatrix3fv(GL.uB,false,B);x.uniform3fv(GL.uC,C);x.uniform1f(GL.uS,S);x.uniform1f(GL.uH,h);x.uniform1f(GL.uF,free?1:0);x.drawArrays(x.TRIANGLES,0,m.n)}
 function globe(cx,cy,R,t,al,orbiters){if(!GL){sprite('cytherea-prime',cx,cy,R,-2.4,al);return}""")
@@ -42,7 +42,7 @@ rb("const R=Math.max(9,Rx*.05)*zm;","const R=Math.max(9,Rx*.05)*zm*(SY.dead?.55:
 rb("rgba(255,196,110,${.6*dim})","rgba(${SY.dead?'170,150,160':'255,196,110'},${.6*dim})");rb("rgba(240,160,76,${.24*dim})","rgba(${SY.dead?'120,100,112':'240,160,76'},${.24*dim})");rb("rgba(220,130,60,0)","rgba(${SY.dead?'100,90,100':'220,130,60'},0)".replace("'rgba","`rgba"))
 b=b.replace("'rgba(${SY.dead?'100,90,100':'220,130,60'},0)'","`rgba(${SY.dead?'100,90,100':'220,130,60'},0)`")
 rb("rgba(255,248,224,${dim})","rgba(${SY.dead?'186,176,182':'255,248,224'},${dim})");rb("rgba(255,222,150,${dim})","rgba(${SY.dead?'140,128,136':'255,222,150'},${dim})");rb("rgba(238,158,70,${dim})","rgba(${SY.dead?'92,82,90':'238,158,70'},${dim})")
-rb("half(true);const bv","half(true);const gt=(SY.gates||[]).map(a=>{const v=at(a,1.1),q=S(v[0],v[1]);g.globalAlpha=dim;g.strokeStyle='rgb(255,214,140)';g.lineWidth=1.3;const z=6*Math.min(zm,1.6);g.beginPath();g.moveTo(q[0]-z,q[1]);g.lineTo(q[0],q[1]-z);g.lineTo(q[0]+z,q[1]);g.lineTo(q[0],q[1]+z);g.closePath();g.stroke();g.globalAlpha=1;return q});const bv")
+rb("aq=at(4.363,1.14)","aq=cy0?at(an(SY.pl[1])-.10,1.14):[0,0]");rb("half(true);const bv","half(true);const gt=(SY.gates||[]).map(a=>{const v=at(a,1.1),q=S(v[0],v[1]);g.globalAlpha=dim;g.strokeStyle='rgb(255,214,140)';g.lineWidth=1.3;const z=6*Math.min(zm,1.6);g.beginPath();g.moveTo(q[0]-z,q[1]);g.lineTo(q[0],q[1]-z);g.lineTo(q[0]+z,q[1]);g.lineTo(q[0],q[1]+z);g.closePath();g.stroke();g.globalAlpha=1;return q});const bv")
 rb("return{P,S,at,ox,oy,","return{P,S,at,ox,oy,SY,gt,")
 s=s[:i]+b+s[j:]
 rep("const warn=p=>p.i===7?","const warn=p=>p.red?")
@@ -57,6 +57,12 @@ rep("const AQ={k:'',num:''","const AQ={k:'',id:'seuil-aquila',num:''")
 rep("const BELT={k:'',num:''","const BELT={k:'',id:'ceinture-kharvos',num:''")
 rep('const n=(j*(B.rot?5:1)+(B.rot||0))%it.length;','const n=(j*(B.rot?(it.length%5?5:it.length%3?3:7):1)+(B.rot||0))%it.length;')
 rep("key=W+'x'+L0()","key=W+'x'+L0()+it.map(i=>i.id).join()")
+rep("['tessine','cytherea','','',4,.13]","['tessine','cytherea','Passages de contrebande','Lents, non cartographiés',4,.13]")
+rep("['Secondaire',[2,5]","['Contrebande',[2,5]")
+rep("disc.push({x:B.sx-B.sr,","if(BACK)disc.push(BACK);disc.push({x:B.sx-B.sr,")
+rep("rs.forEach((r,i)=>{const c=r.m.red?ST().warn:'#F3C27C',","rs.forEach((r,i)=>{if(/^Passages/.test(r.m.n))hit('contrebande',r.x-4,r.y-4,r.x+r.w+4,r.y+r.h+4);const c=r.m.red?ST().warn:HOV==='contrebande'&&/^Passages/.test(r.m.n)?'#FFF1D2':'#F3C27C',")
+rep("/* st : 0 principale, 1 instable, 2 interdite, 3 coupée, 4 secondaire","/* st : 0 principale, 1 instable, 2 interdite, 3 coupée, 4 contrebande")
+rep("cl(i.x,50,W-50),i.y-i.r*.4-5,13,","cl(i.x,50,W-50),BACK&&i.x<BACK.x+BACK.w+34&&i.y-i.r*.4-20<BACK.y+BACK.h?i.y+i.r*.4+17:i.y-i.r*.4-5,13,")
 # --- étiquettes cliquables, survol
 rep("rgb(${s.line})`;\n    g.globalAlpha=k*.9;g.strokeStyle=col;g.lineWidth=i.big?1.8:1.2;","rgb(${s.line})`,on=i.id&&i.id===HOV;\n    {const bx=sx>0?lx:lx-i.w;hit(i.id,bx-6,ly-17,bx+i.w+6,ly+i.h-14);hit(i.id,i.x-r-4,i.y-rv2-4,i.x+r+4,i.y+rv2+4,1);if(on){g.globalAlpha=k*.16;g.fillStyle='#FFC46A';g.fillRect(bx-6,ly-17,i.w+12,i.h+3);g.globalAlpha=1}}\n    g.globalAlpha=k*.9;g.strokeStyle=on?'#FFF1D2':col;g.lineWidth=on||i.big?1.9:1.2;")
 i=s.index("function ausp(o,t,al,L,rv){");j=s.index("/* place les étiquettes",i)
@@ -77,16 +83,18 @@ function labels(k,t,al,c){k=k.filter(Boolean);if(!k.length)return;const side=p=>
   for(const sd of[-1,1]){const q=k.filter(o=>side(o[1])===sd);q.forEach(o=>o.y=o[1][1]+o[6]);q.sort((a,b)=>a.y-b.y);for(let n=0;n<40;n++)for(let i=1;i<q.length;i++){const d=58-(q[i].y-q[i-1].y);if(d>0){q[i].y+=d/2;q[i-1].y-=d/2}}q.forEach(o=>o[6]=o.y-o[1][1])}
   k.forEach((q,i)=>lab(q[0],q[1][0],q[1][1],q[2],side(q[1]),q[3],q[4],q[5],al*sm(.3+i*.3,.8+i*.3,t-1.4)*(q[7]??1),q[6]))}
 /* tout autre monde : surface, lunes, lieux du dossier */
-const PLC={'solferrum':['gueules-solferrum','Gueules de Solferrum',.02,-.30],'ossiana':['cathedrale-saint-vhalen','Cathédrale de Saint Vhalen',.12,.22],'naogeth':['ruche-sepulcre','Ruche Sépulcre',-.42,-.12],'bastion-ashkar':['redoute-ashkar',"Redoute d'Ashkar",.31,.18],'echos-shard':['faille-echo',"Faille d'Écho",.14,0]};
+const PLC={'solferrum':['gueules-solferrum','Gueules de Solferrum',0,-.305],'ossiana':['cathedrale-saint-vhalen','Cathédrale-Montagne',-.37,.26],'naogeth':['ruche-sepulcre','Ruche Sépulcre',-.42,-.12],'bastion-ashkar':['redoute-ashkar',"Redoute d'Ashkar",.226,.20],'echos-shard':['faille-echo',"Faille d'Écho",.24,.05]};
 const sat1=t=>orb(.55-t*.03,W>=640?1.70:1.30,.34,.12);
 function bodyAt(id,cx,cy,R,t,al){const b=BODY[id]||{},st=b.kind==='station',rc=id==='tarn-voidus'?'158,172,214':'198,178,146',ring=f=>{if(!b.ring)return;g.save();g.globalAlpha=al;g.translate(cx,cy);g.rotate(-.30);g.scale(1,.27);for(const[q,w,gs,a]of[[1.42,.10,[[.1,.9],[1.02,2.2],[2.45,3.1]],.5],[1.62,.17,[[.05,1.3],[1.42,2.5],[2.62,3.12]],.75],[1.86,.09,[[.3,1.7],[1.95,2.9]],.55]])for(const[u,v]of gs){g.strokeStyle=`rgba(${rc},${a})`;g.lineWidth=R*w;g.beginPath();g.arc(0,0,R*q,u+(f?0:Math.PI),v+(f?0:Math.PI));g.stroke()}g.restore()};
   ring(0);const s=Math.round(Math.min(1500,R*2*M*D));if(drawWorld(id,s,(st?.3:0)+t*(st?.09:.035))){g.globalAlpha=al;g.drawImage(glc,cx-R*M,cy-R*M,R*2*M,R*2*M);g.globalAlpha=1}else if(!st)sprite(id,cx,cy,R,-2.58,al,.7);ring(1)}
 function other(id,t,al){const c=rest(),b=BODY[id]||{};if(b.ring)c.R*=.74;const mo=(b.mo||[]).map(m=>({m,v:sat1(t)})),pt=v=>[c.x+v[0]*c.R,c.y-v[1]*c.R,v[2]],hid=v=>v[2]<0&&Math.hypot(v[0],v[1])<1.03,mr=c.R*.13,md=q=>{world(q.m);sprite(q.m,...pt(q.v).slice(0,2),mr,-2.58,al,.7)};
-  mo.filter(q=>q.v[2]<0).forEach(md);bodyAt(id,c.x,c.y,c.R,t,al);mo.filter(q=>q.v[2]>=0).forEach(md);veil();
+  const veille=f=>{if(id!=='frostmark-carcer')return;const v=sat1(t),q=pt(v);if((v[2]<0)===f)sprite('w-anselms-reach',q[0],q[1],c.R*.07,0,al,0)};
+  veille(true);mo.filter(q=>q.v[2]<0).forEach(md);bodyAt(id,c.x,c.y,c.R,t,al);mo.filter(q=>q.v[2]>=0).forEach(md);veille(false);veil();
   const k=mo.filter(q=>!hid(q.v)).map(q=>[q.m,pt(q.v),mr,DOS[q.m].n,DOS[q.m].t,DOS[q.m].p,0]),p=PLC[id];
-  if(p){const v=app(mul(rZ(TILT),rY(t*.035)),[Math.cos(p[3])*Math.sin(p[2]),Math.sin(p[3]),Math.cos(p[3])*Math.cos(p[2])]);if(v[2]>.15)k.push([p[0],pt(v),11,p[1],DOS[p[0]].t,'',-24,sm(.15,.35,v[2])])}
+  if(p){const v=app(mul(rZ(TILT),rY(-t*.035)),[Math.cos(p[3])*Math.sin(p[2]),Math.sin(p[3]),Math.cos(p[3])*Math.cos(p[2])]);if(v[2]>.15)k.push([p[0],pt(v),11,p[1],DOS[p[0]].t,'',-24,sm(.15,.35,v[2])])}
   if(id==='tarn-voidus')k.push(['champ-tarn',[c.x-c.R*2.4,c.y+c.R*.5,1],7,'Champ de Tarn','Débris aux points trojans','',0]);
   if(id==='bastion-ashkar')k.push(['seuil-ashkar',[c.x+c.R*1.7,c.y-c.R*.5,1],7,'Seuil Ashkar','Translation militaire','',0]);
+  if(id==='frostmark-carcer'){const v=sat1(t),q=pt(v);if(!hid(v))k.push(['frostmark-carcer',q,c.R*.09,'Station de veille','Siège administratif','de la colonie pénale',0])}
   labels(k,t,al,c)}
 
 """+s[j:]

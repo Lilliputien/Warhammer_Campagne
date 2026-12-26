@@ -1037,10 +1037,17 @@ const SYSTEME = {
     "Cythonis vers le reste du secteur",
     "Aucune",
     "Coupé depuis la Cicatrix"
+   ],
+   [
+    "Passages de contrebande",
+    "Solace, Hesper, Vorn Tessine, Cytherea, Draev Kolt, sans passer par Anselm's Reach",
+    "Longue, jamais garantie",
+    "Clandestins, non cartographiés"
    ]
   ],
   "routesNote": [
-   "Tout passe par Anselm's Reach. C'est la faiblesse structurelle du sous-secteur : un seul carrefour, et s'il tombe, les six autres systèmes deviennent six îles séparées."
+   "Tout passe par Anselm's Reach. C'est la faiblesse structurelle du sous-secteur : un seul carrefour, et s'il tombe, les six autres systèmes deviennent six îles séparées.",
+   "Quelques passages l'évitent. Ils ne figurent sur aucune carte officielle, prennent bien plus de temps que les voies tracées, et aucun convoi ne peut les emprunter. Un contrebandier y fait passer une cargaison ou un fugitif, jamais une dîme."
   ]
  }
 };

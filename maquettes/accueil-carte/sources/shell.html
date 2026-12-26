@@ -32,6 +32,8 @@ header nav span{padding:7px 12px}header nav .on{background:var(--accent);color:v
 .hero .in{padding-top:clamp(450px,38vw,468px)}
 @media(max-width:640px){.hero .in{padding-top:430px}}
 .hero h1{text-shadow:0 2px 22px #0A0C0E,0 0 5px #0A0C0E}
+#bk{position:absolute;z-index:3;left:24px;top:30px;display:flex;align-items:center;gap:9px;min-height:44px;max-width:260px;padding:6px 15px 6px 12px;background:rgba(16,12,8,.88);border:1px solid #A8702C;color:#FFDDA6;font:.95rem var(--display);cursor:pointer}#bk[hidden]{display:none}#bk:hover{background:#46301A;border-color:#F0A040}#bk:focus-visible{outline:2px solid #FFF1D2;outline-offset:3px}
+#bk span:first-child{font-size:1.4rem;line-height:1}#bkn{color:#EBA956;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:999px){#bk{left:10px;top:8px;padding:4px 12px 4px 10px}#bkn{display:none}}
 #bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 18px;margin-top:14px}
 #bc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 6px;font:.98rem var(--display)}
 #bc button{min-height:44px;padding:6px 10px;background:none;border:0;color:var(--accent-bright);cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent-deep);text-underline-offset:5px}#bc button:hover{text-decoration-color:var(--accent-bright)}
@@ -50,6 +52,7 @@ header nav span{padding:7px 12px}header nav .on{background:var(--accent);color:v
 </style>
 <header><div class="wrap"><b>CYTHEREA</b><nav aria-label="Aperçu du menu"><span class="on">Accueil</span><span>Système</span><span>Factions</span><span>Actes</span><span>Batailles</span></nav></div></header>
 <section class="hero" id="hero">
+  <button id="bk" type="button" hidden><span aria-hidden="true">‹</span><span class="r">Retour</span><span id="bkn"></span></button>
   <canvas id="cv" aria-hidden="true"></canvas>
   <div class="in">
     <h1 id="ttl">CYTHEREA</h1>
