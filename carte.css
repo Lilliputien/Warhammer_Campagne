@@ -1,0 +1,49 @@
+/* ============================================================
+   CYTHEREA — CARTE DE LA PAGE SYSTÈME (voir carte.js)
+   Les couleurs ambre sont celles de l'auspex Mechanicus, propres à la
+   carte : même statut qu'une illustration. Le reste suit le thème.
+   ============================================================ */
+@font-face{font-family:"Share Tech Mono"; src:url("carte/share-tech-mono.woff2") format("woff2"); font-display:swap}
+.carte{position:relative; width:100vw; margin-left:calc(50% - 50vw); text-align:center; overflow:hidden; isolation:isolate}
+.carte canvas{position:absolute; inset:0; width:100%; height:100%; z-index:-1}
+.carte-in{position:relative; padding:clamp(450px,38vw,468px) 22px 8px}
+.carte-titre{text-shadow:0 2px 22px var(--ink),0 0 5px var(--ink)}
+.carte-titre h2{font-size:clamp(2rem,6vw,3.4rem); letter-spacing:.06em; margin-top:8px}
+.carte-retour{position:absolute; z-index:3; left:24px; top:30px; display:flex; align-items:center; gap:9px; min-height:44px; max-width:260px; padding:6px 15px 6px 12px; background:rgba(16,12,8,.88); border:1px solid #A8702C; color:#FFDDA6; font:.95rem var(--display); cursor:pointer}
+.carte-retour[hidden]{display:none}
+.carte-retour:hover{background:#46301A; border-color:#F0A040}
+.carte-retour:focus-visible{outline:2px solid #FFF1D2; outline-offset:3px}
+.carte-retour span:first-child{font-size:1.4rem; line-height:1}
+#carte-bkn{color:#EBA956; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.carte-barre,.carte-fil{display:flex; flex-wrap:wrap; justify-content:center; align-items:center}
+.carte-barre{gap:8px 18px; margin-top:16px; min-height:48px}
+.carte-fil{gap:2px 6px; font:.98rem var(--display)}
+.carte-fil button{min-height:44px; padding:6px 10px; background:none; border:0; font:inherit; color:var(--accent-bright); cursor:pointer; text-decoration:underline; text-decoration-color:var(--accent-deep); text-underline-offset:5px}
+.carte-fil button:hover{text-decoration-color:var(--accent-bright)}
+.carte-fil span{padding:6px 10px; color:var(--bone)}
+.carte-fil i{font-style:normal; color:var(--accent-deep)}
+.carte-lien{display:inline-block; padding:10px 20px; background:var(--accent); color:var(--ink); font:1rem var(--display); text-decoration:none; cursor:pointer}
+.carte-lien[hidden],.carte-bas details[hidden]{display:none}
+.carte-lien:hover{background:var(--accent-bright)}
+.carte-fiche{max-width:760px; min-height:182px; margin:12px auto 0; padding:20px 24px 22px; background:var(--panel); border:1px solid var(--accent-deep); text-align:left}
+.carte-fiche h3{font-size:1.5rem; line-height:1.2; margin:0}
+.carte-fiche p{hyphens:manual; text-align:left}
+#carte-cm{margin:4px 0 0; font-size:.92rem; color:#EBA956}
+#carte-cx{margin:12px 0 0; font-size:1rem; line-height:1.6; color:var(--bone-soft)}
+.carte-bas{display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:12px; margin-top:16px}
+.carte-bas details{flex:0 1 auto; max-width:900px}
+.carte-bas details[open]{flex-basis:100%}
+.carte-bas summary,.carte-ex button,#carte-re,.corps-carte{min-height:44px; padding:9px 16px; background:var(--ink2); border:1px solid var(--accent-deep); border-radius:2px; font:.95rem/1.5 var(--display); color:var(--bone); cursor:pointer}
+.carte-bas summary{width:fit-content; margin:0 auto}
+.carte-bas summary:hover,.carte-ex button:hover,#carte-re:hover,.corps-carte:hover{border-color:var(--accent)}
+.carte-ex{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px}
+#carte-re{color:var(--accent-bright)}
+.carte :focus-visible,.corps-carte:focus-visible{outline:2px solid var(--accent-bright); outline-offset:2px}
+.corps-carte{margin:14px 0 2px; font-size:.86rem; color:var(--accent-bright)}
+/* carte.js n'a pas pu se charger : la page reste le dossier, sans vide au-dessus */
+.carte.absente .carte-in{padding-top:54px}
+.carte.absente .carte-barre,.carte.absente .carte-fiche,.carte.absente .carte-bas,.carte.absente .carte-retour{display:none}
+.carte.absente~.sec .corps-carte{display:none}
+.carte + .sec{padding-top:34px}
+@media (max-width:999px){.carte-retour{left:10px; top:8px; padding:4px 12px 4px 10px} #carte-bkn{display:none}}
+@media (max-width:640px){.carte-in{padding-top:430px} .carte-fiche{min-height:300px; padding:18px 18px 20px}}
