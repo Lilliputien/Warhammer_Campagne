@@ -6,6 +6,7 @@
 @font-face{font-family:"Share Tech Mono"; src:url("carte/share-tech-mono.woff2") format("woff2"); font-display:swap}
 .carte{position:relative; width:100vw; margin-left:calc(50% - 50vw); text-align:center; overflow:hidden; isolation:isolate}
 .carte canvas{position:absolute; inset:0; width:100%; height:100%; z-index:-1}
+.carte{touch-action:pan-y pinch-zoom}
 .carte-in{position:relative; padding:clamp(450px,38vw,468px) 22px 8px}
 .carte-titre{text-shadow:0 2px 22px var(--ink),0 0 5px var(--ink)}
 .carte-titre h2{font-size:clamp(2rem,6vw,3.4rem); letter-spacing:.06em; margin-top:8px}
@@ -32,7 +33,7 @@
 #carte-cx{margin:12px 0 0; font-size:1rem; line-height:1.6; color:var(--bone-soft)}
 .carte-bas{display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:12px; margin-top:16px}
 .carte-bas details{flex:0 1 auto; max-width:900px}
-.carte-bas details[open]{flex-basis:100%}
+.carte-bas details[open]{flex-basis:100%; order:5}
 .carte-bas summary,.carte-ex button,#carte-re,.corps-carte{min-height:44px; padding:9px 16px; background:var(--ink2); border:1px solid var(--accent-deep); border-radius:2px; font:.95rem/1.5 var(--display); color:var(--bone); cursor:pointer}
 .carte-bas summary{width:fit-content; margin:0 auto}
 .carte-bas summary:hover,.carte-ex button:hover,#carte-re:hover,.corps-carte:hover{border-color:var(--accent)}
@@ -40,10 +41,63 @@
 #carte-re{color:var(--accent-bright)}
 .carte :focus-visible,.corps-carte:focus-visible{outline:2px solid var(--accent-bright); outline-offset:2px}
 .corps-carte{margin:14px 0 2px; font-size:.86rem; color:var(--accent-bright)}
+/* ----- la campagne sur la carte : barre du temps, couches, situation ----- */
+.carte-temps{display:flex; justify-content:center; max-width:1040px; margin:0 auto 10px; border:1px solid var(--accent-deep); background:var(--ink2); text-shadow:none}
+.carte-temps[hidden],.carte-couches[hidden]{display:none}
+.carte-temps button{flex:1 1 0; min-width:0; min-height:56px; padding:7px 10px 8px; background:none; border:0; border-left:1px solid var(--accent-deep); color:var(--bone); font:400 1rem/1.25 var(--display); cursor:pointer}
+.carte-temps button:first-child{border-left:0}
+.carte-temps button span{display:block; font-size:.84rem; color:var(--accent)}
+.carte-temps button b{font-weight:400}
+.carte-temps button:hover:not(:disabled):not([aria-pressed="true"]){background:var(--panel)}
+.carte-temps button[aria-pressed="true"]{background:var(--accent); color:var(--ink)}
+.carte-temps button[aria-pressed="true"] span{color:var(--ink)}
+.carte-temps button:disabled{cursor:default; color:var(--bone-dim)}
+.carte-temps button:disabled span{color:var(--bone-dim)}
+.carte-couches{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 14px; text-shadow:none}
+.carte-couches button{min-height:44px; padding:8px 14px 8px 38px; position:relative; background:none; border:1px solid var(--accent-deep); color:var(--bone); font:.95rem var(--display); cursor:pointer}
+.carte-couches button::before{content:""; position:absolute; left:14px; top:50%; width:12px; height:12px; margin-top:-7px; border:1px solid var(--accent)}
+.carte-couches button[aria-pressed="true"]::before{background:var(--accent); box-shadow:inset 0 0 0 2px var(--ink)}
+.carte-couches button:hover{border-color:var(--accent)}
+.carte-fiche.large{max-width:1040px}
+.carte-fiche::after{content:""; display:block; clear:both}
+.carte-photo{float:right; width:min(320px,42%); margin:2px 0 14px 24px}
+.carte-photo[hidden]{display:none}
+.carte-photo img{display:block; width:100%; height:auto; aspect-ratio:2; object-fit:cover; border:1px solid var(--accent-deep)}
+.carte-photo figcaption{margin-top:6px; font-size:.86rem; color:var(--bone-dim)}
+.carte-situ:not(:empty){margin-top:18px; clear:both}
+.cp-cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:26px 34px; margin-top:16px}
+.cp-bl h4,.cp-camp h4{margin:0; font:400 1.2rem/1.3 var(--display); color:var(--bone)}
+.carte-fiche .cp-in,.carte-fiche .cp-vide{margin:4px 0 0; font-size:.92rem; color:var(--bone-dim)}
+.cp-bl.seul{grid-column:1/-1}
+.cp-bl.seul{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:0 34px}
+.cp-bl.seul>h4,.cp-bl.seul>.cp-in{grid-column:1/-1}
+.cp-li{display:block; width:100%; margin-top:10px; padding:9px 12px 10px 14px; background:var(--ink2); border:1px solid var(--line); border-left:3px solid var(--f); color:var(--bone); font:1rem/1.4 var(--body); text-align:left; cursor:pointer}
+.cp-li:hover{border-color:var(--f)}
+.cp-li span{display:block}
+.cp-li .cp-t{font-family:var(--display); font-size:1.06rem}
+.cp-li .cp-m,.cp-li .cp-v{font-size:.88rem; color:var(--bone-dim)}
+.cp-li .cp-v{color:var(--f)}
+.carte .cp-prop{display:inline-block; padding:1px 7px; border:1px dashed #EBA956; color:#EBA956; font:.82rem var(--display)}
+.cp-pertes{margin-top:22px}
+.cp-pe{display:grid; grid-template-columns:1fr auto; gap:2px 12px; margin-top:10px; font-size:.96rem}
+.cp-pe .cp-n{color:var(--f)}
+.cp-pe .cp-q{font-variant-numeric:tabular-nums; color:var(--bone)}
+.cp-pe i{grid-column:1/-1; height:4px; background:linear-gradient(var(--f),var(--f)) 0/calc(var(--l)*100%) 100% no-repeat var(--ink2)}
+.carte-fiche .cp-ctl{margin:0; padding:8px 12px; border-left:3px solid var(--f); background:var(--ink2); color:var(--f)}
+.cp-ctl b{font-weight:400; color:var(--bone-dim)}
+.carte-fiche .cp-bilan{margin:0; color:var(--bone); font-style:italic}
+.cp-camps{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px}
+.cp-camp{padding:14px 16px 16px; background:var(--ink2); border-top:3px solid var(--f)}
+.cp-camp .cp-r{margin:2px 0 0; color:var(--f)}
+.cp-camp dl{margin:10px 0 0} .cp-camp dt{font-size:.88rem; color:var(--bone-dim)} .cp-camp dd{margin:0 0 10px; line-height:1.5}
+.carte-tj{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 18px; margin-top:12px}
+.carte-tj select{min-height:44px; margin-left:8px; padding:8px 12px; background:var(--ink2); border:1px solid var(--accent-deep); color:var(--bone); font:1rem var(--display)}
+.carte-tj p{flex-basis:100%; max-width:640px; margin:0 auto; min-height:3.2em; color:var(--bone-soft)}
 /* carte.js n'a pas pu se charger : la page reste le dossier, sans vide au-dessus */
 .carte.absente .carte-in{padding-top:54px}
-.carte.absente .carte-barre,.carte.absente .carte-fiche,.carte.absente .carte-bas,.carte.absente .carte-retour{display:none}
+.carte.absente .carte-barre,.carte.absente .carte-fiche,.carte.absente .carte-bas,.carte.absente .carte-retour,.carte.absente .carte-temps{display:none}
 .carte.absente~.sec .corps-carte{display:none}
 .carte + .sec{padding-top:34px}
 @media (max-width:999px){.carte-retour{left:10px; top:8px; padding:4px 12px 4px 10px} #carte-bkn{display:none}}
 @media (max-width:640px){.carte-in{padding-top:430px} .carte-fiche{min-height:300px; padding:18px 18px 20px}}
+@media (max-width:760px){.carte-temps{overflow-x:auto; justify-content:flex-start; margin:0 -22px 10px; border-left:0; border-right:0; scroll-snap-type:x proximity} .carte-temps button{flex:0 0 auto; padding:7px 16px 8px; scroll-snap-align:start} .carte-photo{float:none; width:auto; margin:0 0 16px} .carte-couches{gap:6px} .carte-couches button{padding:8px 10px 8px 32px} .carte-couches button::before{left:11px} }

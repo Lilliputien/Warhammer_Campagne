@@ -475,7 +475,8 @@ const CHRONO_PARTS={
   "1":[
     { id:"a1p1", label:"Partie 1", titre:"Saignée", date:"M42.018.036", lieu:"faille-echo", camps:["Le Treizième Cantique","La 88e de Krieg"], vainqueur:"Le Treizième Cantique", etat:"jouee" },
     { id:"a1p2", label:"Partie 2", titre:"Reconnaissance en force", date:"M42.018.039", lieu:"ruche-sepulcre", camps:["Les Éveillés","La Garde Cytheréenne"], vainqueur:"Match nul", etat:"jouee" },
-    { id:"a1p3", label:"Partie 3", titre:"Tête de pont", date:"M42.018.041", lieu:"plaine-de-verre", camps:["Le Chœur Rouge","La 88e de Krieg"], vainqueur:"Le Chœur Rouge", etat:"jouee" },
+    { id:"a1p3", label:"Partie 3", titre:"Tête de pont", date:"M42.018.041", lieu:"plaine-de-verre", camps:["Le Chœur Rouge","La 88e de Krieg"], vainqueur:"Le Chœur Rouge", etat:"jouee",
+      resume:"La Plaine de Verre est tombée aux mains du Chœur Rouge ; la 88e de Krieg s'y est saignée pour rien." },
     { id:"a1p4", label:"Partie 4", etat:"a-venir" },
   ],
 };
