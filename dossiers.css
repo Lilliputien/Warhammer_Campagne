@@ -8,7 +8,7 @@
    Rendu : dossierHTML() dans script.js.
    ============================================================ */
 @font-face{font-family:"Libre Caslon Display"; src:url("libre-caslon-display.woff2") format("woff2"); font-display:swap}
-.dossiers{display:flex; flex-direction:column; gap:34px; margin-top:30px}
+.dossiers{display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr; gap:34px; margin-top:30px}   /* même hauteur pour les cinq, celle du plus grand */
 .dossier{position:relative; display:block; color:var(--bone); text-decoration:none; background-color:var(--panel)}
 a.dossier{cursor:pointer}
 a.dossier:hover{outline:1px solid var(--accent); outline-offset:5px}
@@ -90,6 +90,16 @@ a.dossier:focus-visible{outline:2px solid var(--accent-bright); outline-offset:5
 .d-krieg .photo{flex:1 1 260px; max-width:360px; margin:28px auto 0; align-self:center; background:var(--bone); padding:10px 10px 30px; transform:rotate(2.5deg)}
 .d-krieg .photo .img{height:200px}
 
+/* liste : chaque dossier remplit la hauteur commune, texte centré */
+a.d-necrons .txt{align-self:center}
+a.d-red-choir{display:flex; flex-direction:column; justify-content:center}
+a.d-treizieme-cantique{display:flex; align-items:center}
+a.d-custodes .cadre{height:100%; box-sizing:border-box}
+a.d-custodes .img{background-position:33% center}
+a.d-krieg .txt{align-self:flex-start; margin-top:96px}   /* multiple de 32 : le texte reste posé sur les lignes du registre */
+a.d-krieg .photo{margin-top:0}
+a.d-krieg .photo .img{height:230px}
+
 @media (max-width:760px){
   .dossiers{gap:26px}
   .d-necrons .txt,.d-red-choir{padding-left:20px; padding-right:20px}
@@ -102,6 +112,11 @@ a.dossier:focus-visible{outline:2px solid var(--accent-bright); outline-offset:5
   .d-treizieme-cantique i{background-size:cover!important; background-position:72% center!important}
   .d-custodes .cadre{padding:22px 18px; gap:20px}
   .d-krieg{padding:0 18px 28px}
+  a.d-treizieme-cantique{align-items:flex-start}
+  a.d-krieg{align-content:flex-start; row-gap:24px}
+  a.d-krieg .txt{margin-top:32px}
+  a.d-krieg .photo .img{height:200px}
+  a.d-custodes .img{background-position:38% center}
   .d-krieg .txt{flex-basis:100%}
   .d-krieg .lignes,.d-krieg .chip{font-size:.88rem}
   .d-krieg .chip::before{content:"Unité .. "}
